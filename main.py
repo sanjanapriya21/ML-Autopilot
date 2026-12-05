@@ -896,48 +896,33 @@ html body [data-testid="stSidebar"] [role="radiogroup"] label > div:first-child 
     background-color: transparent !important;
 }
 
-/* =====================================================
-   OPTION BUTTONS (replace dropdowns, always visible)
-   ===================================================== */
+/* ---------- Option buttons ---------- */
 
-html body [data-testid="stMain"] [data-testid="stRadio"] [role="radiogroup"],
-html body section.main [data-testid="stRadio"] [role="radiogroup"] {
+html body [data-testid="stMain"] [data-testid="stRadio"] [role="radiogroup"] {
     gap: 10px;
     flex-wrap: wrap;
 }
 
-html body [data-testid="stMain"] [data-testid="stRadio"] label,
-html body section.main [data-testid="stRadio"] label {
+html body [data-testid="stMain"] [data-testid="stRadio"] [role="radiogroup"] label {
     background-color: #0D111A !important;
     border: 1px solid #2F3850;
     border-radius: 10px;
     padding: 9px 16px;
     margin: 0;
     cursor: pointer;
-    transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
-html body [data-testid="stMain"] [data-testid="stRadio"] label:hover,
-html body section.main [data-testid="stRadio"] label:hover {
+html body [data-testid="stMain"] [data-testid="stRadio"] [role="radiogroup"] label:hover {
     border-color: #5B8CFF;
-    background-color: #131B2E !important;
 }
 
-html body [data-testid="stMain"] [data-testid="stRadio"] label:has(input:checked),
-html body section.main [data-testid="stRadio"] label:has(input:checked) {
+html body [data-testid="stMain"] [data-testid="stRadio"] [role="radiogroup"] label:has(input:checked) {
     border-color: #5B8CFF;
     background-color: #1C2B52 !important;
-    box-shadow: 0 0 0 1px #5B8CFF;
 }
 
-html body [data-testid="stMain"] [data-testid="stRadio"] label p,
-html body [data-testid="stMain"] [data-testid="stRadio"] label span,
-html body [data-testid="stMain"] [data-testid="stRadio"] label div[data-testid="stMarkdownContainer"] *,
-html body section.main [data-testid="stRadio"] label p,
-html body section.main [data-testid="stRadio"] label div[data-testid="stMarkdownContainer"] * {
+html body [data-testid="stMain"] [data-testid="stRadio"] [role="radiogroup"] label p {
     color: #FFFFFF !important;
-    -webkit-text-fill-color: #FFFFFF !important;
-    font-weight: 500;
     font-size: 15px;
 }
 
@@ -1224,7 +1209,10 @@ st.write(
 
 st.divider()
 
-st.header(selected_step)
+if selected_step == "Preprocessing":
+    st.header("Data Preprocessing")
+else:
+    st.header(selected_step)
 
 
 # =====================================================
@@ -1233,7 +1221,6 @@ st.header(selected_step)
 
 if selected_step == "Upload Dataset":
 
-    st.subheader("Upload Your Dataset")
 
     st.write(
         "Choose your own CSV dataset or try our demo dataset."
@@ -1244,79 +1231,72 @@ if selected_step == "Upload Dataset":
         type=["csv"]
     )
 
-    col1, col2 = st.columns(2)
+    if uploaded_file is not None:
 
-    with col1:
+        file_bytes = uploaded_file.getvalue()
 
-        if uploaded_file is not None:
+        signature = hashlib.md5(
+            file_bytes
+        ).hexdigest()
 
-            file_bytes = uploaded_file.getvalue()
+        if signature != st.session_state.dataset_signature:
 
-            signature = hashlib.md5(
-                file_bytes
-            ).hexdigest()
+            try:
 
-            if signature != st.session_state.dataset_signature:
+                df = pd.read_csv(
+                    io.BytesIO(file_bytes)
+                )
 
-                try:
-
-                    df = pd.read_csv(
-                        io.BytesIO(file_bytes)
-                    )
-
-                    if df.empty:
-
-                        st.error(
-                            "The uploaded dataset is empty."
-                        )
-
-                    else:
-
-                        load_dataset(
-                            df,
-                            "Uploaded CSV"
-                        )
-
-                        st.session_state.dataset_signature = signature
-
-                        st.success(
-                            "Dataset uploaded successfully!"
-                        )
-
-                except Exception as e:
+                if df.empty:
 
                     st.error(
-                        f"Unable to read dataset: {e}"
+                        "The uploaded dataset is empty."
                     )
 
-    with col2:
+                else:
 
-        if st.button(
-            "🌸 Load Demo Dataset",
-            use_container_width=True
-        ):
+                    load_dataset(
+                        df,
+                        "Uploaded CSV"
+                    )
 
-            iris = load_iris(as_frame=True)
+                    st.session_state.dataset_signature = signature
 
-            demo_df = iris.frame.drop(
-                columns=["target"]
-            ).copy()
+                    st.success(
+                        "Dataset uploaded successfully!"
+                    )
 
-            demo_df["Species"] = pd.Categorical.from_codes(
-                iris.target,
-                iris.target_names
-            )
+            except Exception as e:
 
-            load_dataset(
-                demo_df,
-                "Iris Demo Dataset"
-            )
+                st.error(
+                    f"Unable to read dataset: {e}"
+                )
 
-            st.session_state.dataset_signature = None
+    if st.button(
+        "🌸 Load Demo Dataset"
+    ):
 
-            st.success(
-                "Demo dataset loaded successfully!"
-            )
+        iris = load_iris(as_frame=True)
+
+        demo_df = iris.frame.drop(
+            columns=["target"]
+        ).copy()
+
+        demo_df["Species"] = pd.Categorical.from_codes(
+            iris.target,
+            iris.target_names
+        )
+
+        load_dataset(
+            demo_df,
+            "Iris Demo Dataset"
+        )
+
+        st.session_state.dataset_signature = None
+
+        st.success(
+            "Demo dataset loaded successfully!"
+        )
 
     if st.session_state.df is not None:
 
@@ -1729,7 +1709,6 @@ elif selected_step == "Preprocessing":
 
         df = st.session_state.df
 
-        st.subheader("Data Preprocessing")
 
         st.write(
             "Choose the preprocessing options for your dataset."
@@ -1814,7 +1793,6 @@ elif selected_step == "Train-Test Split":
 
         df = st.session_state.df
 
-        st.subheader("Train-Test Split")
 
         target = choice(st, 
             "Select Target Column",
@@ -2220,7 +2198,6 @@ elif selected_step == "Optimization":
 
     else:
 
-        st.subheader("Hyperparameter Optimization")
 
         st.write(
             "GridSearchCV searches for the best model parameters."
@@ -2408,7 +2385,6 @@ elif selected_step == "Results":
 
     else:
 
-        st.subheader("Model Evaluation Results")
 
         y_test = st.session_state.y_test
 
@@ -2631,7 +2607,6 @@ elif selected_step == "Business Insights":
 
         df = st.session_state.df
 
-        st.subheader("📊 Business Insights & Recommendations")
 
         st.write(
             "Understand important data patterns, model performance "
