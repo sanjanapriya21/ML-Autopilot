@@ -8,37 +8,17 @@ import io
 import hashlib
 
 from sklearn.datasets import load_iris
-
-from sklearn.model_selection import (
-    train_test_split,
-    GridSearchCV,
-    cross_val_score
-)
-
+from sklearn.model_selection import train_test_split, cross_val_score, GridSearchCV
 from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline
-
-from sklearn.preprocessing import (
-    StandardScaler,
-    MinMaxScaler,
-    RobustScaler,
-    OneHotEncoder
-)
-
+from sklearn.preprocessing import StandardScaler, MinMaxScaler, RobustScaler, OneHotEncoder
 from sklearn.impute import SimpleImputer
-
 from sklearn.inspection import permutation_importance
 
 from sklearn.metrics import (
-    accuracy_score,
-    precision_score,
-    recall_score,
-    f1_score,
-    confusion_matrix,
-    classification_report,
-    mean_absolute_error,
-    mean_squared_error,
-    r2_score
+    accuracy_score, precision_score, recall_score, f1_score,
+    confusion_matrix, classification_report,
+    mean_absolute_error, mean_squared_error, r2_score
 )
 
 from sklearn.linear_model import LogisticRegression, LinearRegression
@@ -48,262 +28,259 @@ from sklearn.neighbors import KNeighborsClassifier, KNeighborsRegressor
 from sklearn.svm import SVC, SVR
 
 
-# =====================================================
-# 1. PAGE CONFIGURATION
-# =====================================================
+# =========================================================
+# PAGE CONFIGURATION
+# =========================================================
 
 st.set_page_config(
     page_title="ML AutoPilot",
     page_icon="🤖",
-    layout="wide"
+    layout="wide",
+    initial_sidebar_state="expanded"
 )
 
 
-# =====================================================
-# 2. PROFESSIONAL CUSTOM CSS
-# =====================================================
+# =========================================================
+# PROFESSIONAL DARK THEME
+# =========================================================
 
 st.markdown("""
 <style>
 
 /* Main background */
 .stApp {
-    background-color: #F4F7FC;
-    color: #1E293B;
+    background-color: #080B12 !important;
+    color: #E8EDF7 !important;
+    color-scheme: dark;
 }
 
 [data-testid="stAppViewContainer"] {
-    background-color: #F4F7FC;
+    background-color: #080B12 !important;
 }
 
-/* Global text visibility */
+[data-testid="stHeader"] {
+    background-color: #080B12 !important;
+}
+
+/* Main text */
 .stApp p,
-.stApp span,
-.stApp label,
 .stApp li,
-.stApp small,
-.stApp .stMarkdown,
-.stApp .stMarkdown p {
-    color: #263449;
+.stApp label,
+.stApp span,
+.stApp div[data-testid="stMarkdownContainer"] {
+    color: #E8EDF7;
 }
 
 /* Headings */
-.stApp h1 {
-    color: #142D4E !important;
-    font-size: 2.3rem !important;
-    font-weight: 800 !important;
-}
-
-.stApp h2 {
-    color: #183B63 !important;
-    font-size: 1.7rem !important;
+h1, h2, h3, h4, h5, h6 {
+    color: #F5F7FF !important;
     font-weight: 700 !important;
-}
-
-.stApp h3 {
-    color: #24517D !important;
-    font-size: 1.3rem !important;
-    font-weight: 650 !important;
-}
-
-/* Main title */
-.main-title {
-    color: #15365B !important;
-    font-size: 40px !important;
-    font-weight: 800 !important;
-    letter-spacing: -1px;
-    margin-bottom: 5px;
 }
 
 /* Sidebar */
 [data-testid="stSidebar"] {
-    background-color: #142B49;
+    background-color: #101522 !important;
+    border-right: 1px solid #293447;
 }
 
-[data-testid="stSidebar"] > div:first-child {
-    background-color: #142B49;
+[data-testid="stSidebar"] p,
+[data-testid="stSidebar"] label,
+[data-testid="stSidebar"] span,
+[data-testid="stSidebar"] h1,
+[data-testid="stSidebar"] h2,
+[data-testid="stSidebar"] h3 {
+    color: #E8EDF7 !important;
 }
 
-[data-testid="stSidebar"] * {
-    color: #F8FAFC;
+/* Input boxes */
+.stTextInput input,
+.stNumberInput input,
+.stTextArea textarea,
+.stDateInput input {
+    background-color: #111722 !important;
+    color: #FFFFFF !important;
+    border: 1px solid #394354 !important;
+    border-radius: 9px !important;
 }
 
-[data-testid="stSidebar"] .stRadio label {
-    color: #F1F5F9 !important;
-    font-weight: 500;
+/* Select boxes */
+[data-baseweb="select"] > div {
+    background-color: #111722 !important;
+    border: 1px solid #394354 !important;
+    color: #FFFFFF !important;
 }
 
-[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {
-    color: #E2E8F0 !important;
+[data-baseweb="select"] span {
+    color: #FFFFFF !important;
 }
 
-/* Sidebar alerts */
-[data-testid="stSidebar"] [data-testid="stAlert"] {
-    background-color: #E8F1FF !important;
-    border-radius: 10px;
+/* Dropdown options */
+[data-baseweb="popover"],
+[data-baseweb="menu"],
+[role="listbox"] {
+    background-color: #151D2B !important;
 }
 
-[data-testid="stSidebar"] [data-testid="stAlert"] *,
-[data-testid="stSidebar"] [data-testid="stAlert"] p {
-    color: #17365D !important;
+[role="option"] {
+    background-color: #151D2B !important;
+    color: #FFFFFF !important;
+}
+
+[role="option"]:hover {
+    background-color: #263B5C !important;
 }
 
 /* Buttons */
 .stButton > button,
 .stDownloadButton > button {
-    background-color: #2563EB !important;
+    background-color: #4F83F1 !important;
     color: #FFFFFF !important;
-    border: 1px solid #2563EB !important;
+    border: none !important;
     border-radius: 9px !important;
-    padding: 9px 18px !important;
+    padding: 9px 20px !important;
     font-weight: 600 !important;
-    transition: 0.2s ease;
 }
 
 .stButton > button:hover,
 .stDownloadButton > button:hover {
-    background-color: #1D4ED8 !important;
-    border-color: #1D4ED8 !important;
+    background-color: #3269D6 !important;
     color: #FFFFFF !important;
-}
-
-/* Input fields */
-.stTextInput input,
-.stNumberInput input,
-.stTextArea textarea,
-.stSelectbox div[data-baseweb="select"] > div,
-.stMultiSelect div[data-baseweb="select"] > div {
-    background-color: #FFFFFF !important;
-    color: #1E293B !important;
-    border: 1px solid #CBD5E1 !important;
-    border-radius: 8px !important;
-}
-
-/* Input labels */
-.stTextInput label,
-.stNumberInput label,
-.stSelectbox label,
-.stMultiSelect label,
-.stSlider label,
-.stFileUploader label,
-.stRadio label,
-.stCheckbox label {
-    color: #243B53 !important;
-    font-weight: 600 !important;
-}
-
-/* Dropdown options */
-[role="listbox"],
-[role="option"] {
-    background-color: #FFFFFF !important;
-    color: #1E293B !important;
-}
-
-[role="option"]:hover {
-    background-color: #EAF2FF !important;
 }
 
 /* Tabs */
 .stTabs [data-baseweb="tab-list"] {
-    gap: 10px;
-    border-bottom: 1px solid #DCE4EF;
+    background-color: #111722 !important;
+    border: 1px solid #293447 !important;
+    border-radius: 12px !important;
+    padding: 5px !important;
+    gap: 8px !important;
 }
 
 .stTabs [data-baseweb="tab"] {
-    color: #475569 !important;
-    font-weight: 600 !important;
+    background-color: transparent !important;
+    color: #AAB5C7 !important;
+    border-radius: 7px !important;
 }
 
 .stTabs [aria-selected="true"] {
-    color: #2563EB !important;
-    border-bottom-color: #2563EB !important;
+    background-color: #263B63 !important;
+    color: #FFFFFF !important;
 }
 
 /* Metric cards */
 [data-testid="stMetric"] {
-    background-color: #FFFFFF;
-    border: 1px solid #E2E8F0;
-    border-radius: 12px;
-    padding: 16px;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    background-color: #111722 !important;
+    border: 1px solid #293447 !important;
+    border-radius: 12px !important;
+    padding: 18px !important;
 }
 
 [data-testid="stMetricLabel"] {
-    color: #64748B !important;
+    color: #AAB5C7 !important;
 }
 
 [data-testid="stMetricValue"] {
-    color: #17365D !important;
-    font-weight: 750 !important;
+    color: #F5F7FF !important;
 }
 
 /* Dataframes */
-[data-testid="stDataFrame"] {
-    border: 1px solid #DCE4EF;
-    border-radius: 9px;
-    overflow: hidden;
+[data-testid="stDataFrame"],
+[data-testid="stTable"] {
+    background-color: #111722 !important;
+    border: 1px solid #293447 !important;
+    border-radius: 10px !important;
+}
+
+/* Expanders */
+[data-testid="stExpander"] {
+    background-color: #111722 !important;
+    border: 1px solid #293447 !important;
+    border-radius: 10px !important;
+}
+
+[data-testid="stExpander"] summary {
+    color: #FFFFFF !important;
 }
 
 /* Alerts */
 [data-testid="stAlert"] {
-    border-radius: 10px;
+    background-color: #151F30 !important;
+    border: 1px solid #34445D !important;
+    border-radius: 10px !important;
+}
+
+[data-testid="stAlert"] p,
+[data-testid="stAlert"] span {
+    color: #E8EDF7 !important;
+}
+
+/* Captions */
+[data-testid="stCaptionContainer"] {
+    color: #AAB5C7 !important;
+}
+
+/* Checkbox and radio */
+.stCheckbox label,
+.stRadio label {
+    color: #E8EDF7 !important;
 }
 
 /* File uploader */
 [data-testid="stFileUploader"] {
-    background-color: #FFFFFF;
-    border: 1px dashed #94A3B8;
-    border-radius: 12px;
-    padding: 12px;
+    background-color: #111722 !important;
+    border: 1px dashed #465875 !important;
+    border-radius: 12px !important;
+    padding: 12px !important;
 }
 
-/* Dividers */
+/* Divider */
 hr {
-    border-color: #DCE4EF !important;
-}
-
-/* Captions */
-.stCaption,
-[data-testid="stCaptionContainer"] {
-    color: #64748B !important;
+    border-color: #293447 !important;
 }
 
 /* Progress bar */
 .stProgress > div > div > div {
-    background-color: #2563EB;
+    background-color: #4F83F1 !important;
 }
 
-/* Footer */
-footer {
-    visibility: hidden;
+/* Links */
+a {
+    color: #78A5FF !important;
+}
+
+/* Layout */
+.block-container {
+    padding-top: 2rem;
+    padding-bottom: 2rem;
 }
 
 </style>
 """, unsafe_allow_html=True)
 
 
-# =====================================================
-# 3. SESSION STATE
-# =====================================================
+# =========================================================
+# SESSION STATE
+# =========================================================
 
 defaults = {
     "df": None,
-    "model": None,
+    "original_df": None,
+    "dataset_name": None,
+    "dataset_signature": None,
+    "target": None,
+    "task": "Classification",
+    "scaling": "StandardScaler",
+    "model_name": "Random Forest",
+    "test_size": 0.2,
+    "random_state": 42,
+    "trained_model": None,
     "X_train": None,
     "X_test": None,
     "y_train": None,
     "y_test": None,
-    "predictions": None,
-    "task": None,
-    "target": None,
-    "model_name": None,
-    "metrics": None,
-    "best_params": None,
-    "scaling": "StandardScaler",
-    "encoding": "OneHotEncoder",
-    "comparison_results": None,
-    "dataset_source": None,
-    "dataset_signature": None
+    "results": None,
+    "optimization_model": None,
+    "business_insights": None
 }
 
 for key, value in defaults.items():
@@ -311,99 +288,95 @@ for key, value in defaults.items():
         st.session_state[key] = value
 
 
-# =====================================================
-# 4. HELPER FUNCTIONS
-# =====================================================
+# =========================================================
+# HELPER FUNCTIONS
+# =========================================================
 
-def reset_model_results():
-    st.session_state.model = None
-    st.session_state.predictions = None
-    st.session_state.metrics = None
-    st.session_state.best_params = None
-    st.session_state.comparison_results = None
-    st.session_state.model_name = None
+def load_demo_dataset():
 
+    iris = load_iris(as_frame=True)
 
-def reset_dataset_workflow():
-    st.session_state.X_train = None
-    st.session_state.X_test = None
-    st.session_state.y_train = None
-    st.session_state.y_test = None
-    st.session_state.target = None
-    st.session_state.task = None
+    df = iris.frame.drop(columns=["target"])
 
-    reset_model_results()
+    df["Species"] = pd.Series(iris.target).map(
+        dict(enumerate(iris.target_names))
+    )
+
+    return df
 
 
-def load_dataset(df, source):
-    st.session_state.df = df.copy()
-    st.session_state.dataset_source = source
-    reset_dataset_workflow()
+def get_dataset_signature(data):
+
+    return hashlib.md5(data).hexdigest()
 
 
 def get_models(task):
 
     if task == "Classification":
+
         return {
-            "Logistic Regression": LogisticRegression(max_iter=1000),
+            "Logistic Regression": LogisticRegression(max_iter=2000),
             "Decision Tree": DecisionTreeClassifier(random_state=42),
             "Random Forest": RandomForestClassifier(random_state=42),
-            "K-Nearest Neighbors": KNeighborsClassifier(),
-            "Support Vector Machine": SVC()
+            "KNN": KNeighborsClassifier(),
+            "SVM": SVC()
         }
 
     return {
         "Linear Regression": LinearRegression(),
         "Decision Tree": DecisionTreeRegressor(random_state=42),
         "Random Forest": RandomForestRegressor(random_state=42),
-        "K-Nearest Neighbors": KNeighborsRegressor(),
-        "Support Vector Machine": SVR()
+        "KNN": KNeighborsRegressor(),
+        "SVR": SVR()
     }
 
 
-def build_model_pipeline(model, X_train):
+def get_cv_value(y):
 
-    numeric_features = X_train.select_dtypes(
+    counts = pd.Series(y).value_counts()
+
+    if len(counts) > 0:
+        return min(5, int(counts.min()))
+
+    return 2
+
+
+def build_preprocessor(X, scaling):
+
+    numerical_columns = X.select_dtypes(
         include=np.number
     ).columns.tolist()
 
-    categorical_features = X_train.select_dtypes(
+    categorical_columns = X.select_dtypes(
         exclude=np.number
     ).columns.tolist()
 
     transformers = []
 
-    scaling = st.session_state.get("scaling", "StandardScaler")
-    encoding = st.session_state.get("encoding", "OneHotEncoder")
-
-    if numeric_features:
-
-        numeric_steps = [
-            ("imputer", SimpleImputer(strategy="median"))
-        ]
+    if numerical_columns:
 
         if scaling == "StandardScaler":
-            numeric_steps.append(("scaler", StandardScaler()))
+            scaler = StandardScaler()
 
         elif scaling == "MinMaxScaler":
-            numeric_steps.append(("scaler", MinMaxScaler()))
+            scaler = MinMaxScaler()
 
         elif scaling == "RobustScaler":
-            numeric_steps.append(("scaler", RobustScaler()))
+            scaler = RobustScaler()
 
-        numeric_pipeline = Pipeline(numeric_steps)
+        else:
+            scaler = "passthrough"
+
+        numerical_pipeline = Pipeline([
+            ("imputer", SimpleImputer(strategy="median")),
+            ("scaler", scaler)
+        ])
 
         transformers.append(
-            ("numeric", numeric_pipeline, numeric_features)
+            ("numerical", numerical_pipeline, numerical_columns)
         )
 
-    if categorical_features:
-
-        if encoding != "OneHotEncoder":
-            raise ValueError(
-                "Categorical columns require OneHotEncoder. "
-                "Please choose OneHotEncoder."
-            )
+    if categorical_columns:
 
         categorical_pipeline = Pipeline([
             ("imputer", SimpleImputer(strategy="most_frequent")),
@@ -411,1108 +384,1125 @@ def build_model_pipeline(model, X_train):
         ])
 
         transformers.append(
-            ("categorical", categorical_pipeline, categorical_features)
+            ("categorical", categorical_pipeline, categorical_columns)
         )
 
-    if not transformers:
-        raise ValueError("No usable feature columns found.")
-
-    preprocessor = ColumnTransformer(
-        transformers=transformers
+    return ColumnTransformer(
+        transformers=transformers,
+        remainder="drop"
     )
 
+
+def build_pipeline(X, model, scaling):
+
+    preprocessor = build_preprocessor(X, scaling)
+
     return Pipeline([
-        ("preprocessor", preprocessor),
+        ("preprocessing", preprocessor),
         ("model", model)
     ])
 
 
-def get_cv_value(task, y_train):
+def get_param_grid(model_name):
 
-    if task == "Classification":
-        min_class_count = int(y_train.value_counts().min())
-        return min(5, min_class_count)
+    grids = {
+        "Random Forest": {
+            "model__n_estimators": [100, 200],
+            "model__max_depth": [None, 10, 20]
+        },
 
-    return min(5, len(y_train))
+        "Decision Tree": {
+            "model__max_depth": [None, 5, 10, 20],
+            "model__min_samples_split": [2, 5, 10]
+        },
+
+        "KNN": {
+            "model__n_neighbors": [3, 5, 7],
+            "model__weights": ["uniform", "distance"]
+        },
+
+        "Logistic Regression": {
+            "model__C": [0.1, 1, 10]
+        },
+
+        "SVM": {
+            "model__C": [0.1, 1, 10],
+            "model__kernel": ["linear", "rbf"]
+        },
+
+        "Linear Regression": {},
+
+        "SVR": {
+            "model__C": [0.1, 1, 10],
+            "model__kernel": ["linear", "rbf"]
+        }
+    }
+
+    return grids.get(model_name, {})
 
 
-def get_identifier_columns(df, target):
+def create_report():
 
-    return [
-        col for col in df.columns
-        if col != target and (
-            col.strip().lower() in ["id", "index", "row_id"]
-            or col.strip().lower().endswith("_id")
-        )
-    ]
+    if st.session_state.results is None:
+        return None
+
+    results = st.session_state.results
+
+    report = f"""
+ML AUTOPILOT - MODEL REPORT
+
+Dataset: {st.session_state.dataset_name}
+
+Target Column: {st.session_state.target}
+
+Problem Type: {st.session_state.task}
+
+Selected Model: {st.session_state.model_name}
+
+Test Size: {st.session_state.test_size}
+
+Random State: {st.session_state.random_state}
+
+MODEL RESULTS
+"""
+
+    for key, value in results.items():
+        report += f"\n{key}: {value}"
+
+    return report
 
 
-# =====================================================
-# 5. SIDEBAR NAVIGATION
-# =====================================================
+# =========================================================
+# HEADER
+# =========================================================
 
-st.sidebar.title("🤖 ML AutoPilot")
-st.sidebar.markdown("---")
+st.markdown("""
+<div style="
+    background: linear-gradient(120deg, #111C32, #182B4A);
+    padding: 28px;
+    border-radius: 16px;
+    border: 1px solid #304568;
+    margin-bottom: 25px;
+">
+    <h1 style="color:#FFFFFF; margin:0; font-size:34px;">
+        🤖 ML AutoPilot
+    </h1>
+    <p style="color:#B8C7DF; font-size:16px; margin-top:10px;">
+        Automated Machine Learning Platform
+    </p>
+    <p style="color:#91A5C5; font-size:13px; margin-bottom:0;">
+        Explore data • Prepare features • Train models • Evaluate performance
+    </p>
+</div>
+""", unsafe_allow_html=True)
 
-st.sidebar.subheader("ML WORKFLOW")
 
-steps = [
-    "Upload Dataset",
-    "EDA",
-    "Data Cleaning",
-    "Preprocessing",
-    "Train-Test Split",
-    "Model Selection",
-    "Optimization",
-    "Results",
-    "Business Insights"
-]
+# =========================================================
+# SIDEBAR
+# =========================================================
 
-selected_step = st.sidebar.radio(
-    "Navigate through the workflow",
-    steps
+st.sidebar.markdown("## 🤖 ML AutoPilot")
+st.sidebar.caption("Machine Learning Workspace")
+
+st.sidebar.divider()
+
+st.sidebar.markdown("### 1. Dataset")
+
+uploaded_file = st.sidebar.file_uploader(
+    "Upload your CSV dataset",
+    type=["csv"]
 )
 
-st.sidebar.markdown("---")
+if st.sidebar.button("Load Iris Demo Dataset", use_container_width=True):
 
-st.sidebar.info(
-    "Machine Learning Automation Platform"
-)
+    demo_df = load_demo_dataset()
+
+    st.session_state.df = demo_df.copy()
+    st.session_state.original_df = demo_df.copy()
+    st.session_state.dataset_name = "Iris Demo Dataset"
+    st.session_state.dataset_signature = "iris_demo"
+    st.session_state.target = "Species"
+    st.session_state.trained_model = None
+    st.session_state.results = None
+
+    st.rerun()
+
+
+if uploaded_file is not None:
+
+    file_bytes = uploaded_file.getvalue()
+
+    signature = get_dataset_signature(file_bytes)
+
+    if signature != st.session_state.dataset_signature:
+
+        try:
+
+            new_df = pd.read_csv(io.BytesIO(file_bytes))
+
+            st.session_state.df = new_df.copy()
+            st.session_state.original_df = new_df.copy()
+            st.session_state.dataset_name = uploaded_file.name
+            st.session_state.dataset_signature = signature
+            st.session_state.target = None
+            st.session_state.trained_model = None
+            st.session_state.results = None
+
+            st.sidebar.success("Dataset loaded successfully!")
+
+        except Exception as e:
+
+            st.sidebar.error(f"Unable to read dataset: {e}")
+
 
 if st.session_state.df is not None:
 
-    st.sidebar.success("Dataset Loaded")
+    st.sidebar.success(
+        f"Loaded: {st.session_state.dataset_name}"
+    )
 
     st.sidebar.caption(
-        f"Source: {st.session_state.dataset_source}"
+        f"{st.session_state.df.shape[0]} rows × "
+        f"{st.session_state.df.shape[1]} columns"
     )
 
 else:
-    st.sidebar.warning("Upload Dataset First")
+
+    st.sidebar.info(
+        "Upload a CSV file or load the Iris demo dataset to begin."
+    )
 
 
-# =====================================================
-# 6. MAIN HEADER
-# =====================================================
+st.sidebar.divider()
 
-st.markdown(
-    '<p class="main-title">🤖 ML AutoPilot</p>',
-    unsafe_allow_html=True
-)
+st.sidebar.markdown("### 2. Project Workflow")
 
-st.markdown(
-    "### Automated Machine Learning Workflow"
-)
+st.sidebar.markdown("""
+- Dataset Overview
+- Exploratory Data Analysis
+- Data Cleaning
+- Preprocessing
+- Model Training
+- Model Comparison
+- Optimization
+- Evaluation
+- Business Insights
+- Export
+""")
 
-st.markdown(
-    "Upload, explore, clean, preprocess, train and optimize "
-    "machine learning models through one platform."
-)
+st.sidebar.divider()
+
+st.sidebar.caption("ML AutoPilot | Automated ML Platform")
+
+
+# =========================================================
+# CHECK DATASET
+# =========================================================
+
+if st.session_state.df is None:
+
+    st.markdown("""
+    <div style="
+        background:#111722;
+        padding:35px;
+        border:1px solid #293447;
+        border-radius:15px;
+        text-align:center;
+    ">
+        <h2 style="color:#FFFFFF;">Welcome to ML AutoPilot</h2>
+        <p style="color:#AAB5C7;">
+            Start by uploading a CSV dataset or loading the Iris demo dataset
+            from the sidebar.
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.stop()
+
+
+df = st.session_state.df
+
+
+# =========================================================
+# DATASET OVERVIEW
+# =========================================================
+
+st.markdown("## 📊 Dataset Overview")
+
+st.caption("Understand the structure and quality of your dataset.")
+
+c1, c2, c3, c4 = st.columns(4)
+
+with c1:
+    st.metric("Total Rows", f"{df.shape[0]:,}")
+
+with c2:
+    st.metric("Total Columns", f"{df.shape[1]:,}")
+
+with c3:
+    st.metric("Missing Values", f"{df.isnull().sum().sum():,}")
+
+with c4:
+    st.metric("Duplicate Rows", f"{df.duplicated().sum():,}")
+
+
+overview_tabs = st.tabs([
+    "Dataset Preview",
+    "Dataset Information",
+    "Statistical Summary",
+    "Missing Values"
+])
+
+with overview_tabs[0]:
+
+    st.markdown("### Dataset Preview")
+
+    st.dataframe(
+        df.head(20),
+        use_container_width=True
+    )
+
+with overview_tabs[1]:
+
+    st.markdown("### Dataset Information")
+
+    info_df = pd.DataFrame({
+        "Column": df.columns,
+        "Data Type": df.dtypes.astype(str).values,
+        "Non-Null Values": df.notnull().sum().values,
+        "Missing Values": df.isnull().sum().values
+    })
+
+    st.dataframe(info_df, use_container_width=True)
+
+with overview_tabs[2]:
+
+    st.markdown("### Statistical Summary")
+
+    st.dataframe(
+        df.describe(include="all").T,
+        use_container_width=True
+    )
+
+with overview_tabs[3]:
+
+    st.markdown("### Missing Values Analysis")
+
+    missing_df = pd.DataFrame({
+        "Column": df.columns,
+        "Missing Values": df.isnull().sum().values,
+        "Missing Percentage": (
+            df.isnull().mean().values * 100
+        ).round(2)
+    })
+
+    st.dataframe(missing_df, use_container_width=True)
+
+    fig = px.bar(
+        missing_df,
+        x="Column",
+        y="Missing Values",
+        title="Missing Values by Column"
+    )
+
+    fig.update_layout(
+        template="plotly_dark",
+        paper_bgcolor="#111722",
+        plot_bgcolor="#111722",
+        font_color="#E8EDF7"
+    )
+
+    st.plotly_chart(fig, use_container_width=True)
+
 
 st.divider()
 
-st.header(selected_step)
+
+# =========================================================
+# EXPLORATORY DATA ANALYSIS
+# =========================================================
+
+st.markdown("## 🔍 Exploratory Data Analysis")
+
+st.caption("Explore distributions, relationships, and correlations.")
+
+eda_tabs = st.tabs([
+    "Distribution Analysis",
+    "Outlier Analysis",
+    "Relationship Analysis",
+    "Correlation Analysis"
+])
+
+numerical_columns = df.select_dtypes(
+    include=np.number
+).columns.tolist()
+
+categorical_columns = df.select_dtypes(
+    exclude=np.number
+).columns.tolist()
 
 
-# =====================================================
-# 7. UPLOAD DATASET
-# =====================================================
+with eda_tabs[0]:
 
-if selected_step == "Upload Dataset":
+    if numerical_columns:
 
-    st.subheader("Upload Your Dataset")
-
-    st.write(
-        "Choose your own CSV dataset or try our demo dataset."
-    )
-
-    uploaded_file = st.file_uploader(
-        "Choose a CSV file",
-        type=["csv"]
-    )
-
-    col1, col2 = st.columns(2)
-
-    with col1:
-
-        if uploaded_file is not None:
-
-            file_bytes = uploaded_file.getvalue()
-
-            signature = hashlib.md5(file_bytes).hexdigest()
-
-            if signature != st.session_state.dataset_signature:
-
-                try:
-                    df = pd.read_csv(io.BytesIO(file_bytes))
-
-                    if df.empty:
-                        st.error("The uploaded dataset is empty.")
-
-                    else:
-                        load_dataset(df, "Uploaded CSV")
-                        st.session_state.dataset_signature = signature
-                        st.success("Dataset uploaded successfully!")
-
-                except Exception as e:
-                    st.error(f"Unable to read dataset: {e}")
-
-    with col2:
-
-        if st.button("🌸 Load Demo Dataset", use_container_width=True):
-
-            iris = load_iris(as_frame=True)
-
-            demo_df = iris.frame.drop(columns=["target"]).copy()
-
-            demo_df["Species"] = pd.Categorical.from_codes(
-                iris.target,
-                iris.target_names
-            )
-
-            load_dataset(demo_df, "Iris Demo Dataset")
-
-            st.session_state.dataset_signature = None
-
-            st.success("Demo dataset loaded successfully!")
-
-    if st.session_state.df is not None:
-
-        df = st.session_state.df
-
-        st.divider()
-        st.subheader("Dataset Overview")
-
-        col1, col2, col3 = st.columns(3)
-
-        col1.metric("Total Rows", df.shape[0])
-        col2.metric("Total Columns", df.shape[1])
-        col3.metric("Missing Values", int(df.isnull().sum().sum()))
-
-        st.caption(
-            f"Current dataset: {st.session_state.dataset_source}"
+        selected_column = st.selectbox(
+            "Select a numerical column",
+            numerical_columns,
+            key="eda_hist_column"
         )
 
-        st.subheader("Dataset Preview")
-
-        st.dataframe(df.head(10), use_container_width=True)
-
-        st.subheader("Dataset Information")
-
-        info_df = pd.DataFrame({
-            "Column": df.columns,
-            "Data Type": df.dtypes.astype(str).values,
-            "Non-Null Count": df.notnull().sum().values
-        })
-
-        st.dataframe(info_df, use_container_width=True)
-
-        st.subheader("Statistical Summary")
-
-        st.dataframe(
-            df.describe(include="all").transpose(),
-            use_container_width=True
+        fig = px.histogram(
+            df,
+            x=selected_column,
+            title=f"Distribution of {selected_column}",
+            marginal="box"
         )
 
-        st.subheader("Missing Values Analysis")
+        fig.update_layout(
+            template="plotly_dark",
+            paper_bgcolor="#111722",
+            plot_bgcolor="#111722",
+            font_color="#E8EDF7"
+        )
 
-        missing_df = pd.DataFrame({
-            "Column": df.columns,
-            "Missing Values": df.isnull().sum().values,
-            "Missing Percentage": (
-                df.isnull().mean().values * 100
-            ).round(2)
-        })
-
-        st.dataframe(missing_df, use_container_width=True)
-
-
-# =====================================================
-# 8. EXPLORATORY DATA ANALYSIS
-# =====================================================
-
-elif selected_step == "EDA":
-
-    if st.session_state.df is None:
-
-        st.warning("Please upload or load a demo dataset first.")
+        st.plotly_chart(fig, use_container_width=True)
 
     else:
 
-        df = st.session_state.df
-
-        numeric_columns = df.select_dtypes(
-            include=np.number
-        ).columns.tolist()
-
-        tab1, tab2, tab3, tab4 = st.tabs([
-            "Histogram",
-            "Box Plot",
-            "Scatter Plot",
-            "Correlation Heatmap"
-        ])
-
-        with tab1:
-
-            st.subheader("Distribution Analysis")
-
-            if numeric_columns:
-
-                column = st.selectbox(
-                    "Select Numerical Column",
-                    numeric_columns,
-                    key="hist"
-                )
-
-                fig = px.histogram(
-                    df,
-                    x=column,
-                    marginal="box",
-                    title=f"Distribution of {column}",
-                    template="plotly_white"
-                )
-
-                st.plotly_chart(fig, use_container_width=True)
-
-            else:
-                st.warning("No numerical columns available.")
-
-        with tab2:
-
-            st.subheader("Outlier Analysis")
-
-            if numeric_columns:
-
-                column = st.selectbox(
-                    "Select Column",
-                    numeric_columns,
-                    key="box"
-                )
-
-                fig = px.box(
-                    df,
-                    y=column,
-                    title=f"Box Plot of {column}",
-                    template="plotly_white"
-                )
-
-                st.plotly_chart(fig, use_container_width=True)
-
-            else:
-                st.warning("No numerical columns available.")
-
-        with tab3:
-
-            st.subheader("Relationship Analysis")
-
-            if len(numeric_columns) >= 2:
-
-                col1, col2 = st.columns(2)
-
-                x = col1.selectbox(
-                    "X-axis",
-                    numeric_columns,
-                    key="scatter_x"
-                )
-
-                y = col2.selectbox(
-                    "Y-axis",
-                    numeric_columns,
-                    index=1,
-                    key="scatter_y"
-                )
-
-                fig = px.scatter(
-                    df,
-                    x=x,
-                    y=y,
-                    title=f"{x} vs {y}",
-                    template="plotly_white"
-                )
-
-                st.plotly_chart(fig, use_container_width=True)
-
-            else:
-                st.warning(
-                    "At least two numerical columns are required."
-                )
-
-        with tab4:
-
-            st.subheader("Correlation Heatmap")
-
-            if len(numeric_columns) >= 2:
-
-                corr = df[numeric_columns].corr()
-
-                fig = px.imshow(
-                    corr,
-                    text_auto=".2f",
-                    color_continuous_scale="RdBu_r",
-                    zmin=-1,
-                    zmax=1,
-                    title="Feature Correlation"
-                )
-
-                st.plotly_chart(fig, use_container_width=True)
-
-            else:
-                st.warning(
-                    "At least two numerical columns are required."
-                )
+        st.info("No numerical columns available.")
 
 
-# =====================================================
-# 9. DATA CLEANING
-# =====================================================
+with eda_tabs[1]:
 
-elif selected_step == "Data Cleaning":
+    if numerical_columns:
 
-    if st.session_state.df is None:
+        selected_column = st.selectbox(
+            "Select a column for outlier analysis",
+            numerical_columns,
+            key="eda_box_column"
+        )
 
-        st.warning("Please upload a dataset first.")
+        fig = px.box(
+            df,
+            y=selected_column,
+            title=f"Outlier Analysis: {selected_column}"
+        )
+
+        fig.update_layout(
+            template="plotly_dark",
+            paper_bgcolor="#111722",
+            plot_bgcolor="#111722",
+            font_color="#E8EDF7"
+        )
+
+        st.plotly_chart(fig, use_container_width=True)
 
     else:
 
-        df = st.session_state.df.copy()
+        st.info("No numerical columns available.")
 
-        st.subheader("Missing Values Analysis")
 
-        missing_df = pd.DataFrame({
-            "Column": df.columns,
-            "Missing Values": df.isnull().sum().values
-        })
+with eda_tabs[2]:
 
-        st.dataframe(missing_df, use_container_width=True)
-
-        st.metric(
-            "Total Missing Values",
-            int(df.isnull().sum().sum())
-        )
-
-        st.divider()
-
-        st.subheader("Handle Missing Values")
-
-        numeric_cols = df.select_dtypes(
-            include=np.number
-        ).columns.tolist()
-
-        categorical_cols = df.select_dtypes(
-            exclude=np.number
-        ).columns.tolist()
-
-        numeric_method = st.selectbox(
-            "Numerical Missing Value Method",
-            ["Mean", "Median", "Mode", "Drop Rows"]
-        )
-
-        categorical_method = st.selectbox(
-            "Categorical Missing Value Method",
-            ["Mode", "Drop Rows"]
-        )
-
-        if st.button("Handle Missing Values"):
-
-            try:
-
-                if numeric_method == "Drop Rows":
-
-                    if numeric_cols:
-                        df = df.dropna(subset=numeric_cols)
-
-                else:
-
-                    for col in numeric_cols:
-
-                        if numeric_method == "Mean":
-                            fill_value = df[col].mean()
-
-                        elif numeric_method == "Median":
-                            fill_value = df[col].median()
-
-                        else:
-                            mode = df[col].mode()
-
-                            fill_value = (
-                                mode.iloc[0]
-                                if not mode.empty
-                                else np.nan
-                            )
-
-                        df[col] = df[col].fillna(fill_value)
-
-                if categorical_method == "Drop Rows":
-
-                    if categorical_cols:
-                        df = df.dropna(subset=categorical_cols)
-
-                else:
-
-                    for col in categorical_cols:
-
-                        mode = df[col].mode()
-
-                        if not mode.empty:
-                            df[col] = df[col].fillna(mode.iloc[0])
-
-                st.session_state.df = df.copy()
-
-                reset_dataset_workflow()
-
-                st.success("Missing values handled successfully!")
-
-                st.rerun()
-
-            except Exception as e:
-                st.error(f"Data cleaning failed: {e}")
-
-        st.divider()
-
-        st.subheader("Duplicate Records")
-
-        duplicates = df.duplicated().sum()
-
-        st.metric("Duplicate Rows", int(duplicates))
-
-        if st.button("Remove Duplicates"):
-
-            df = df.drop_duplicates()
-
-            st.session_state.df = df.copy()
-
-            reset_dataset_workflow()
-
-            st.success("Duplicates removed successfully!")
-
-            st.rerun()
-
-        st.divider()
-
-        st.subheader("Cleaned Dataset Preview")
-
-        st.dataframe(df.head(10), use_container_width=True)
+    if len(numerical_columns) >= 2:
 
         col1, col2 = st.columns(2)
 
-        col1.metric("Remaining Rows", df.shape[0])
-        col2.metric("Remaining Columns", df.shape[1])
+        with col1:
 
-        st.download_button(
-            "Download Cleaned Dataset",
-            df.to_csv(index=False).encode("utf-8"),
-            "cleaned_dataset.csv",
-            "text/csv"
+            x_column = st.selectbox(
+                "X-axis",
+                numerical_columns,
+                key="eda_x"
+            )
+
+        with col2:
+
+            y_options = [
+                col for col in numerical_columns
+                if col != x_column
+            ]
+
+            y_column = st.selectbox(
+                "Y-axis",
+                y_options,
+                key="eda_y"
+            )
+
+        fig = px.scatter(
+            df,
+            x=x_column,
+            y=y_column,
+            color=categorical_columns[0]
+            if categorical_columns else None,
+            title=f"{x_column} vs {y_column}"
         )
 
+        fig.update_layout(
+            template="plotly_dark",
+            paper_bgcolor="#111722",
+            plot_bgcolor="#111722",
+            font_color="#E8EDF7"
+        )
 
-# =====================================================
-# 10. PREPROCESSING
-# =====================================================
-
-elif selected_step == "Preprocessing":
-
-    if st.session_state.df is None:
-
-        st.warning("Please upload a dataset first.")
+        st.plotly_chart(fig, use_container_width=True)
 
     else:
 
-        df = st.session_state.df
+        st.info("At least two numerical columns are required.")
 
-        st.subheader("Data Preprocessing")
 
-        st.write(
-            "Choose the preprocessing options for your dataset."
+with eda_tabs[3]:
+
+    if len(numerical_columns) >= 2:
+
+        corr = df[numerical_columns].corr()
+
+        fig = px.imshow(
+            corr,
+            text_auto=True,
+            color_continuous_scale="RdBu_r",
+            title="Correlation Heatmap"
         )
 
-        numeric_cols = df.select_dtypes(
+        fig.update_layout(
+            template="plotly_dark",
+            paper_bgcolor="#111722",
+            font_color="#E8EDF7"
+        )
+
+        st.plotly_chart(fig, use_container_width=True)
+
+    else:
+
+        st.info("At least two numerical columns are required.")
+
+
+st.divider()
+
+
+# =========================================================
+# DATA CLEANING
+# =========================================================
+
+st.markdown("## 🧹 Data Cleaning")
+
+st.caption("Clean missing values and remove duplicate records.")
+
+clean_col1, clean_col2 = st.columns(2)
+
+with clean_col1:
+
+    st.markdown("### Missing Value Handling")
+
+    missing_strategy = st.selectbox(
+        "Choose missing value strategy",
+        [
+            "Keep Missing Values",
+            "Drop Rows",
+            "Fill Numerical with Median",
+            "Fill Numerical with Mean",
+            "Fill with Most Frequent"
+        ]
+    )
+
+with clean_col2:
+
+    st.markdown("### Duplicate Handling")
+
+    remove_duplicates = st.checkbox(
+        "Remove duplicate rows",
+        value=True
+    )
+
+
+if st.button("Apply Data Cleaning"):
+
+    cleaned_df = df.copy()
+
+    if missing_strategy == "Drop Rows":
+
+        cleaned_df = cleaned_df.dropna()
+
+    elif missing_strategy == "Fill Numerical with Median":
+
+        for col in cleaned_df.select_dtypes(
             include=np.number
-        ).columns.tolist()
+        ).columns:
 
-        categorical_cols = df.select_dtypes(
-            exclude=np.number
-        ).columns.tolist()
-
-        st.write("Numerical Columns:", numeric_cols)
-        st.write("Categorical Columns:", categorical_cols)
-
-        scaling_options = [
-            "StandardScaler",
-            "MinMaxScaler",
-            "RobustScaler",
-            "No Scaling"
-        ]
-
-        scaling = st.selectbox(
-            "Select Feature Scaling Method",
-            scaling_options,
-            index=scaling_options.index(
-                st.session_state.scaling
+            cleaned_df[col] = cleaned_df[col].fillna(
+                cleaned_df[col].median()
             )
-        )
 
-        encoding_options = [
-            "OneHotEncoder",
-            "No Encoding"
-        ]
+    elif missing_strategy == "Fill Numerical with Mean":
 
-        encoding = st.selectbox(
-            "Categorical Encoding",
-            encoding_options,
-            index=encoding_options.index(
-                st.session_state.encoding
+        for col in cleaned_df.select_dtypes(
+            include=np.number
+        ).columns:
+
+            cleaned_df[col] = cleaned_df[col].fillna(
+                cleaned_df[col].mean()
             )
-        )
 
-        st.info(
-            "These settings will be applied automatically during "
-            "model training using a preprocessing pipeline. "
-            "This prevents data leakage."
-        )
+    elif missing_strategy == "Fill with Most Frequent":
 
-        if st.button("Save Preprocessing Settings"):
+        for col in cleaned_df.columns:
 
-            st.session_state.scaling = scaling
-            st.session_state.encoding = encoding
+            if cleaned_df[col].isnull().any():
 
-            st.success("Preprocessing settings saved!")
+                mode_values = cleaned_df[col].mode()
 
+                if not mode_values.empty:
 
-# =====================================================
-# 11. TRAIN-TEST SPLIT
-# =====================================================
-
-elif selected_step == "Train-Test Split":
-
-    if st.session_state.df is None:
-
-        st.warning("Please upload a dataset first.")
-
-    else:
-
-        df = st.session_state.df
-
-        st.subheader("Train-Test Split")
-
-        target = st.selectbox(
-            "Select Target Column",
-            df.columns.tolist()
-        )
-
-        test_size = st.slider(
-            "Test Data Percentage",
-            min_value=10,
-            max_value=40,
-            value=20
-        )
-
-        random_state = st.number_input(
-            "Random State",
-            min_value=0,
-            value=42
-        )
-
-        task = st.selectbox(
-            "Select Machine Learning Task",
-            ["Classification", "Regression"]
-        )
-
-        st.write("Training Data:", 100 - test_size, "%")
-        st.write("Testing Data:", test_size, "%")
-
-        if st.button("Prepare Train-Test Split"):
-
-            if df[target].isnull().any():
-
-                st.error(
-                    "Target column contains missing values. Clean it first."
-                )
-
-            elif df[target].nunique() < 2:
-
-                st.error(
-                    "Target column must have at least two unique values."
-                )
-
-            elif (
-                task == "Regression"
-                and not pd.api.types.is_numeric_dtype(df[target])
-            ):
-
-                st.error(
-                    "Regression requires a numerical target column."
-                )
-
-            else:
-
-                id_columns = get_identifier_columns(df, target)
-
-                X = df.drop(columns=[target] + id_columns)
-
-                y = df[target]
-
-                if id_columns:
-                    st.info(
-                        f"Excluded identifier columns: {id_columns}"
+                    cleaned_df[col] = cleaned_df[col].fillna(
+                        mode_values.iloc[0]
                     )
 
-                if X.shape[1] == 0:
+    if remove_duplicates:
 
-                    st.error(
-                        "Dataset must contain at least one feature."
-                    )
+        cleaned_df = cleaned_df.drop_duplicates()
 
-                else:
+    st.session_state.df = cleaned_df
+    st.session_state.trained_model = None
+    st.session_state.results = None
 
-                    stratify = None
+    st.success("Data cleaning completed successfully!")
 
-                    if task == "Classification":
+    st.metric("Remaining Rows", len(cleaned_df))
 
-                        if y.value_counts().min() >= 2:
-                            stratify = y
+    st.dataframe(
+        cleaned_df.head(),
+        use_container_width=True
+    )
 
-                    try:
 
-                        X_train, X_test, y_train, y_test = train_test_split(
-                            X,
-                            y,
-                            test_size=test_size / 100,
-                            random_state=int(random_state),
-                            stratify=stratify
-                        )
+st.divider()
 
-                        st.session_state.X_train = X_train
-                        st.session_state.X_test = X_test
-                        st.session_state.y_train = y_train
-                        st.session_state.y_test = y_test
-                        st.session_state.target = target
-                        st.session_state.task = task
 
-                        reset_model_results()
+# =========================================================
+# PREPROCESSING
+# =========================================================
 
-                        st.success("Train-Test Split completed!")
+st.markdown("## ⚙️ Data Preprocessing")
 
-                        col1, col2 = st.columns(2)
+st.caption(
+    "Choose preprocessing settings. These transformations are "
+    "fitted on training data during model training."
+)
 
-                        col1.metric("Training Rows", X_train.shape[0])
-                        col2.metric("Testing Rows", X_test.shape[0])
+scaling_options = [
+    "StandardScaler",
+    "MinMaxScaler",
+    "RobustScaler",
+    "No Scaling"
+]
 
-                        st.write(
-                            "Features used for training:",
-                            X.columns.tolist()
-                        )
+scaling = st.selectbox(
+    "Numerical Feature Scaling",
+    scaling_options,
+    index=scaling_options.index(
+        st.session_state.scaling
+    )
+    if st.session_state.scaling in scaling_options
+    else 0
+)
 
-                    except Exception as e:
-                        st.error(f"Split failed: {e}")
+st.session_state.scaling = scaling
 
+st.markdown("### Detected Feature Types")
 
-# =====================================================
-# 12. MODEL SELECTION AND TRAINING
-# =====================================================
+num_cols = st.session_state.df.select_dtypes(
+    include=np.number
+).columns.tolist()
 
-elif selected_step == "Model Selection":
+cat_cols = st.session_state.df.select_dtypes(
+    exclude=np.number
+).columns.tolist()
 
-    if st.session_state.X_train is None:
+col1, col2 = st.columns(2)
 
-        st.warning("Complete Train-Test Split first.")
+with col1:
 
-    else:
+    st.markdown("**Numerical Columns**")
 
-        task = st.session_state.task
-        X_train = st.session_state.X_train
-        y_train = st.session_state.y_train
+    st.write(num_cols if num_cols else "No numerical columns found.")
 
-        models = get_models(task)
+with col2:
 
-        st.subheader("Model Comparison")
+    st.markdown("**Categorical Columns**")
 
-        st.write(
-            "Compare different machine learning algorithms "
-            "using cross-validation on the training dataset."
-        )
+    st.write(cat_cols if cat_cols else "No categorical columns found.")
 
-        if st.button("Compare All Models"):
+if cat_cols:
 
-            cv = get_cv_value(task, y_train)
+    st.info(
+        "Categorical columns will be automatically encoded using "
+        "OneHotEncoder inside the training pipeline."
+    )
 
-            if cv < 2:
+st.divider()
 
-                st.error(
-                    "Not enough samples for cross-validation."
-                )
 
-            else:
+# =========================================================
+# TARGET AND PROBLEM TYPE
+# =========================================================
 
-                scoring = (
-                    "accuracy"
-                    if task == "Classification"
-                    else "r2"
-                )
+st.markdown("## 🎯 Select Target and Problem Type")
 
-                comparison_data = []
+target_options = st.session_state.df.columns.tolist()
 
-                progress = st.progress(0)
+default_target_index = 0
 
-                try:
+if st.session_state.target in target_options:
 
-                    with st.spinner("Comparing models..."):
+    default_target_index = target_options.index(
+        st.session_state.target
+    )
 
-                        for index, (name, model) in enumerate(models.items()):
+target = st.selectbox(
+    "Select Target Column",
+    target_options,
+    index=default_target_index
+)
 
-                            pipeline = build_model_pipeline(
-                                model,
-                                X_train
-                            )
+st.session_state.target = target
 
-                            scores = cross_val_score(
-                                pipeline,
-                                X_train,
-                                y_train,
-                                cv=cv,
-                                scoring=scoring,
-                                n_jobs=-1
-                            )
+task = st.radio(
+    "Select Machine Learning Problem",
+    ["Classification", "Regression"],
+    horizontal=True,
+    help=(
+        "Classification predicts categories or classes. "
+        "Regression predicts continuous numerical values."
+    )
+)
 
-                            comparison_data.append({
-                                "Model": name,
-                                "Average CV Score": round(scores.mean(), 4),
-                                "Standard Deviation": round(scores.std(), 4)
-                            })
+st.session_state.task = task
 
-                            progress.progress(
-                                (index + 1) / len(models)
-                            )
 
-                    comparison_df = pd.DataFrame(comparison_data)
+if task == "Classification" and pd.api.types.is_numeric_dtype(
+    st.session_state.df[target]
+):
 
-                    comparison_df = comparison_df.sort_values(
-                        by="Average CV Score",
-                        ascending=False
-                    ).reset_index(drop=True)
+    st.info(
+        "You selected a numerical target. Classification is possible "
+        "when the values represent categories or class labels. "
+        "For continuous numerical values, choose Regression."
+    )
 
-                    st.session_state.comparison_results = comparison_df
+if task == "Regression" and not pd.api.types.is_numeric_dtype(
+    st.session_state.df[target]
+):
 
-                    st.success("Model comparison completed!")
+    st.warning(
+        "Regression requires a numerical target column. "
+        "Please select a numerical target."
+    )
 
-                except Exception as e:
-                    st.error(f"Model comparison failed: {e}")
 
-        if st.session_state.comparison_results is not None:
+# =========================================================
+# TRAIN TEST SPLIT
+# =========================================================
 
-            comparison_df = st.session_state.comparison_results
+st.markdown("## ✂️ Train-Test Split")
 
-            st.subheader("Model Comparison Results")
+col1, col2 = st.columns(2)
 
-            st.dataframe(
-                comparison_df,
-                use_container_width=True
-            )
+with col1:
 
-            best_model_name = comparison_df.iloc[0]["Model"]
-            best_score = comparison_df.iloc[0]["Average CV Score"]
+    test_size = st.slider(
+        "Test Data Percentage",
+        min_value=10,
+        max_value=40,
+        value=20,
+        step=5
+    )
 
-            st.success(
-                f"Best performing model: {best_model_name}"
-            )
+    st.session_state.test_size = test_size / 100
 
-            st.metric(
-                "Best Average CV Score",
-                f"{best_score:.4f}"
-            )
+with col2:
 
-            fig = px.bar(
-                comparison_df,
-                x="Model",
-                y="Average CV Score",
-                text="Average CV Score",
-                title="Model Performance Comparison",
-                template="plotly_white"
-            )
+    random_state = st.number_input(
+        "Random State",
+        min_value=0,
+        max_value=1000,
+        value=42
+    )
 
-            if task == "Classification":
-                fig.update_yaxes(range=[0, 1.05])
+    st.session_state.random_state = int(random_state)
 
-            fig.update_traces(
-                texttemplate="%{text:.4f}",
-                textposition="outside",
-                cliponaxis=False
-            )
 
-            fig.update_layout(
-                xaxis_title="Machine Learning Model",
-                yaxis_title="Average Cross-Validation Score",
-                showlegend=False,
-                font=dict(color="#263449"),
-                title_font_color="#17365D"
-            )
+# =========================================================
+# MODEL SELECTION
+# =========================================================
 
-            st.plotly_chart(fig, use_container_width=True)
+st.markdown("## 🤖 Model Selection")
 
-        st.divider()
+available_models = get_models(task)
 
-        st.subheader("Train Your Selected Model")
+model_name = st.selectbox(
+    "Choose Machine Learning Algorithm",
+    list(available_models.keys())
+)
 
-        selected_model = st.selectbox(
-            "Choose Machine Learning Algorithm",
-            list(models.keys())
-        )
+st.session_state.model_name = model_name
 
-        if st.button("Train Model"):
 
-            try:
+# =========================================================
+# MODEL COMPARISON
+# =========================================================
 
-                X_test = st.session_state.X_test
-                y_test = st.session_state.y_test
+st.markdown("## 📈 Model Comparison")
 
-                pipeline = build_model_pipeline(
-                    models[selected_model],
-                    X_train
-                )
+st.caption(
+    "Compare different algorithms using cross-validation."
+)
 
-                with st.spinner("Training model..."):
+if st.button("Compare All Models"):
 
-                    pipeline.fit(X_train, y_train)
+    try:
 
-                    predictions = pipeline.predict(X_test)
+        data = st.session_state.df.copy()
 
-                st.session_state.model = pipeline
-                st.session_state.predictions = predictions
-                st.session_state.model_name = selected_model
-                st.session_state.metrics = None
-                st.session_state.best_params = None
+        X = data.drop(columns=[target])
+        y = data[target]
 
-                st.success("Model trained successfully!")
+        valid = y.notna()
 
-                if task == "Classification":
+        X = X.loc[valid]
+        y = y.loc[valid]
 
-                    accuracy = accuracy_score(y_test, predictions)
+        if X.empty:
 
-                    st.metric(
-                        "Model Accuracy",
-                        f"{accuracy * 100:.2f}%"
-                    )
+            st.error("No usable feature data found.")
 
-                else:
+        elif task == "Regression" and not pd.api.types.is_numeric_dtype(y):
 
-                    mae = mean_absolute_error(y_test, predictions)
+            st.error("Regression requires a numerical target.")
 
-                    st.metric(
-                        "Mean Absolute Error",
-                        round(mae, 4)
-                    )
+        elif task == "Classification" and y.nunique() < 2:
 
-            except Exception as e:
-                st.error(f"Model training failed: {e}")
-
-
-# =====================================================
-# 13. HYPERPARAMETER OPTIMIZATION
-# =====================================================
-
-elif selected_step == "Optimization":
-
-    if st.session_state.model is None:
-
-        st.warning("Train a model first in Model Selection.")
-
-    else:
-
-        st.subheader("Hyperparameter Optimization")
-
-        st.write(
-            "GridSearchCV searches for the best model parameters."
-        )
-
-        model_name = st.session_state.model_name
-        task = st.session_state.task
-
-        param_grid = {}
-
-        if model_name == "Logistic Regression":
-
-            param_grid = {
-                "model__C": [0.1, 1, 10]
-            }
-
-        elif model_name == "Linear Regression":
-
-            param_grid = {}
-
-        elif model_name == "Decision Tree":
-
-            param_grid = {
-                "model__max_depth": [None, 3, 5, 10]
-            }
-
-        elif model_name == "Random Forest":
-
-            param_grid = {
-                "model__n_estimators": [50, 100],
-                "model__max_depth": [None, 5, 10]
-            }
-
-        elif model_name == "K-Nearest Neighbors":
-
-            max_neighbors = min(
-                7,
-                len(st.session_state.X_train)
-            )
-
-            param_grid = {
-                "model__n_neighbors": list(
-                    range(1, max_neighbors + 1, 2)
-                )
-            }
-
-        elif model_name == "Support Vector Machine":
-
-            param_grid = {
-                "model__C": [0.1, 1, 10],
-                "model__kernel": ["linear", "rbf"]
-            }
-
-        if task == "Classification":
-
-            min_class_count = int(
-                st.session_state.y_train.value_counts().min()
-            )
-
-            cv = min(5, min_class_count)
-            scoring = "accuracy"
+            st.error("Classification requires at least two target classes.")
 
         else:
 
-            cv = min(5, len(st.session_state.y_train))
-            scoring = "r2"
+            models = get_models(task)
 
-        if st.button("Start GridSearchCV Optimization"):
+            comparison_results = []
 
-            if not param_grid:
+            for name, model in models.items():
 
-                st.error(
-                    "No parameters available to optimize for this model."
+                try:
+
+                    pipeline = build_pipeline(
+                        X,
+                        model,
+                        scaling
+                    )
+
+                    if task == "Classification":
+
+                        cv = get_cv_value(y)
+
+                        if cv < 2:
+                            continue
+
+                        scores = cross_val_score(
+                            pipeline,
+                            X,
+                            y,
+                            cv=cv,
+                            scoring="accuracy"
+                        )
+
+                        score_name = "CV Accuracy"
+
+                    else:
+
+                        cv = min(5, len(y))
+
+                        if cv < 2:
+                            continue
+
+                        scores = cross_val_score(
+                            pipeline,
+                            X,
+                            y,
+                            cv=cv,
+                            scoring="r2"
+                        )
+
+                        score_name = "CV R2"
+
+                    comparison_results.append({
+                        "Model": name,
+                        score_name: round(scores.mean(), 4)
+                    })
+
+                except Exception as e:
+
+                    st.warning(
+                        f"Could not evaluate {name}: {e}"
+                    )
+
+            if comparison_results:
+
+                comparison_df = pd.DataFrame(
+                    comparison_results
                 )
 
-            elif cv < 2:
+                st.session_state.comparison_df = comparison_df
 
-                st.error(
-                    "Not enough training samples for cross-validation."
+                st.dataframe(
+                    comparison_df,
+                    use_container_width=True
+                )
+
+                fig = px.bar(
+                    comparison_df,
+                    x="Model",
+                    y=score_name,
+                    title="Model Performance Comparison",
+                    text=score_name
+                )
+
+                fig.update_layout(
+                    template="plotly_dark",
+                    paper_bgcolor="#111722",
+                    plot_bgcolor="#111722",
+                    font_color="#E8EDF7"
+                )
+
+                st.plotly_chart(
+                    fig,
+                    use_container_width=True
                 )
 
             else:
 
-                try:
+                st.warning("No models could be evaluated.")
 
-                    with st.spinner("Optimizing model parameters..."):
+    except Exception as e:
 
-                        grid = GridSearchCV(
-                            st.session_state.model,
-                            param_grid,
-                            cv=cv,
-                            scoring=scoring,
-                            n_jobs=-1
-                        )
-
-                        grid.fit(
-                            st.session_state.X_train,
-                            st.session_state.y_train
-                        )
-
-                    st.session_state.model = grid.best_estimator_
-
-                    st.session_state.predictions = (
-                        grid.best_estimator_.predict(
-                            st.session_state.X_test
-                        )
-                    )
-
-                    st.session_state.best_params = grid.best_params_
-                    st.session_state.metrics = None
-
-                    st.success("Optimization completed!")
-
-                    st.subheader("Best Parameters")
-                    st.json(grid.best_params_)
-
-                    st.metric(
-                        "Best Cross Validation Score",
-                        round(grid.best_score_, 4)
-                    )
-
-                except Exception as e:
-                    st.error(f"Optimization failed: {e}")
+        st.error(f"Comparison error: {e}")
 
 
-# =====================================================
-# 14. RESULTS AND EVALUATION
-# =====================================================
+# =========================================================
+# MODEL TRAINING
+# =========================================================
 
-elif selected_step == "Results":
+st.divider()
 
-    if st.session_state.model is None:
+st.markdown("## 🚀 Model Training")
 
-        st.warning("Train a model first to see results.")
+st.caption(
+    "Train your selected algorithm using the configured preprocessing pipeline."
+)
 
-    else:
+if st.button("Train Model", type="primary"):
 
-        st.subheader("Model Evaluation Results")
+    try:
 
-        y_test = st.session_state.y_test
-        predictions = st.session_state.predictions
-        task = st.session_state.task
+        data = st.session_state.df.copy()
 
-        st.write(
-            "Selected Model:",
-            st.session_state.model_name
+        X = data.drop(columns=[target])
+        y = data[target]
+
+        valid = y.notna()
+
+        X = X.loc[valid]
+        y = y.loc[valid]
+
+        if X.empty:
+
+            st.error("No feature columns are available.")
+
+        elif X.shape[1] == 0:
+
+            st.error("At least one feature column is required.")
+
+        elif task == "Regression" and not pd.api.types.is_numeric_dtype(y):
+
+            st.error("Regression requires a numerical target.")
+
+        elif task == "Classification" and y.nunique() < 2:
+
+            st.error("Classification requires at least two target classes.")
+
+        else:
+
+            stratify_value = None
+
+            if task == "Classification":
+
+                class_counts = y.value_counts()
+
+                if class_counts.min() >= 2:
+
+                    stratify_value = y
+
+            X_train, X_test, y_train, y_test = train_test_split(
+                X,
+                y,
+                test_size=test_size / 100,
+                random_state=int(random_state),
+                stratify=stratify_value
+            )
+
+            model = available_models[model_name]
+
+            pipeline = build_pipeline(
+                X_train,
+                model,
+                scaling
+            )
+
+            progress = st.progress(0)
+
+            progress.progress(30)
+
+            pipeline.fit(X_train, y_train)
+
+            progress.progress(100)
+
+            predictions = pipeline.predict(X_test)
+
+            results = {}
+
+            if task == "Classification":
+
+                results["Accuracy"] = round(
+                    accuracy_score(y_test, predictions), 4
+                )
+
+                results["Precision"] = round(
+                    precision_score(
+                        y_test,
+                        predictions,
+                        average="weighted",
+                        zero_division=0
+                    ), 4
+                )
+
+                results["Recall"] = round(
+                    recall_score(
+                        y_test,
+                        predictions,
+                        average="weighted",
+                        zero_division=0
+                    ), 4
+                )
+
+                results["F1 Score"] = round(
+                    f1_score(
+                        y_test,
+                        predictions,
+                        average="weighted",
+                        zero_division=0
+                    ), 4
+                )
+
+            else:
+
+                results["MAE"] = round(
+                    mean_absolute_error(y_test, predictions), 4
+                )
+
+                results["RMSE"] = round(
+                    np.sqrt(mean_squared_error(y_test, predictions)), 4
+                )
+
+                results["R2 Score"] = round(
+                    r2_score(y_test, predictions), 4
+                )
+
+            st.session_state.trained_model = pipeline
+            st.session_state.X_train = X_train
+            st.session_state.X_test = X_test
+            st.session_state.y_train = y_train
+            st.session_state.y_test = y_test
+            st.session_state.results = results
+            st.session_state.model_name = model_name
+            st.session_state.target = target
+            st.session_state.task = task
+
+            st.success("Model trained successfully!")
+
+            st.balloons()
+
+            st.markdown("### Training Summary")
+
+            c1, c2, c3 = st.columns(3)
+
+            with c1:
+                st.metric("Training Rows", len(X_train))
+
+            with c2:
+                st.metric("Testing Rows", len(X_test))
+
+            with c3:
+                st.metric("Selected Model", model_name)
+
+            st.markdown("### Model Performance")
+
+            metric_columns = st.columns(len(results))
+
+            for i, (name, value) in enumerate(results.items()):
+
+                with metric_columns[i]:
+
+                    st.metric(name, value)
+
+    except Exception as e:
+
+        st.error(f"Training failed: {e}")
+
+
+# =========================================================
+# MODEL RESULTS
+# =========================================================
+
+if st.session_state.trained_model is not None:
+
+    st.divider()
+
+    st.markdown("## 📋 Model Evaluation")
+
+    model = st.session_state.trained_model
+
+    X_test = st.session_state.X_test
+    y_test = st.session_state.y_test
+
+    predictions = model.predict(X_test)
+
+    evaluation_tabs = st.tabs([
+        "Performance Metrics",
+        "Diagnostics",
+        "Feature Importance",
+        "Try It",
+        "Export"
+    ])
+
+    # -----------------------------------------------------
+    # PERFORMANCE METRICS
+    # -----------------------------------------------------
+
+    with evaluation_tabs[0]:
+
+        st.markdown("### Model Performance")
+
+        st.dataframe(
+            pd.DataFrame(
+                list(st.session_state.results.items()),
+                columns=["Metric", "Value"]
+            ),
+            use_container_width=True
         )
 
         if task == "Classification":
 
-            accuracy = accuracy_score(y_test, predictions)
-
-            precision = precision_score(
-                y_test,
-                predictions,
-                average="weighted",
-                zero_division=0
-            )
-
-            recall = recall_score(
-                y_test,
-                predictions,
-                average="weighted",
-                zero_division=0
-            )
-
-            f1 = f1_score(
-                y_test,
-                predictions,
-                average="weighted",
-                zero_division=0
-            )
-
-            col1, col2, col3, col4 = st.columns(4)
-
-            col1.metric("Accuracy", f"{accuracy * 100:.2f}%")
-            col2.metric("Precision", round(precision, 4))
-            col3.metric("Recall", round(recall, 4))
-            col4.metric("F1 Score", round(f1, 4))
-
-            st.subheader("Confusion Matrix")
-
-            cm = confusion_matrix(y_test, predictions)
-
-            fig = px.imshow(
-                cm,
-                text_auto=True,
-                color_continuous_scale="Blues",
-                title="Confusion Matrix"
-            )
-
-            st.plotly_chart(fig, use_container_width=True)
-
-            st.subheader("Classification Report")
+            st.markdown("### Classification Report")
 
             report = classification_report(
                 y_test,
@@ -1522,722 +1512,681 @@ elif selected_step == "Results":
             )
 
             st.dataframe(
-                pd.DataFrame(report).transpose(),
+                pd.DataFrame(report).T,
                 use_container_width=True
             )
 
         else:
 
-            mae = mean_absolute_error(y_test, predictions)
+            residuals = y_test - predictions
 
-            mse = mean_squared_error(y_test, predictions)
+            fig = px.scatter(
+                x=predictions,
+                y=residuals,
+                labels={
+                    "x": "Predicted Values",
+                    "y": "Residuals"
+                },
+                title="Residual Analysis"
+            )
 
-            rmse = np.sqrt(mse)
+            fig.update_layout(
+                template="plotly_dark",
+                paper_bgcolor="#111722",
+                plot_bgcolor="#111722",
+                font_color="#E8EDF7"
+            )
 
-            r2 = r2_score(y_test, predictions)
+            st.plotly_chart(fig, use_container_width=True)
 
-            col1, col2, col3, col4 = st.columns(4)
 
-            col1.metric("MAE", round(mae, 4))
-            col2.metric("MSE", round(mse, 4))
-            col3.metric("RMSE", round(rmse, 4))
-            col4.metric("R2 Score", round(r2, 4))
+    # -----------------------------------------------------
+    # DIAGNOSTICS
+    # -----------------------------------------------------
 
-            results_df = pd.DataFrame({
+    with evaluation_tabs[1]:
+
+        st.markdown("### Model Diagnostics")
+
+        if task == "Classification":
+
+            cm = confusion_matrix(
+                y_test,
+                predictions
+            )
+
+            fig = px.imshow(
+                cm,
+                text_auto=True,
+                title="Confusion Matrix",
+                color_continuous_scale="Blues"
+            )
+
+            fig.update_layout(
+                template="plotly_dark",
+                paper_bgcolor="#111722",
+                font_color="#E8EDF7"
+            )
+
+            st.plotly_chart(
+                fig,
+                use_container_width=True
+            )
+
+        else:
+
+            comparison = pd.DataFrame({
                 "Actual": y_test.values,
                 "Predicted": predictions
             })
 
-            st.subheader("Actual vs Predicted")
-
             fig = px.scatter(
-                results_df,
+                comparison,
                 x="Actual",
                 y="Predicted",
-                title="Actual vs Predicted Values",
-                template="plotly_white"
+                title="Actual vs Predicted"
             )
 
             fig.update_layout(
-                font=dict(color="#263449"),
-                title_font_color="#17365D"
+                template="plotly_dark",
+                paper_bgcolor="#111722",
+                plot_bgcolor="#111722",
+                font_color="#E8EDF7"
             )
 
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(
+                fig,
+                use_container_width=True
+            )
 
-        results_df = pd.DataFrame({
+        prediction_df = pd.DataFrame({
             "Actual": y_test.values,
             "Predicted": predictions
         })
 
-        st.subheader("Prediction Results")
+        st.markdown("### Prediction Comparison")
 
         st.dataframe(
-            results_df.head(20),
+            prediction_df.head(20),
             use_container_width=True
         )
 
-        st.download_button(
-            "Download Prediction Results",
-            results_df.to_csv(index=False).encode("utf-8"),
-            "prediction_results.csv",
-            "text/csv"
-        )
 
-        model_buffer = io.BytesIO()
+    # -----------------------------------------------------
+    # FEATURE IMPORTANCE
+    # -----------------------------------------------------
 
-        joblib.dump(st.session_state.model, model_buffer)
+    with evaluation_tabs[2]:
 
-        model_buffer.seek(0)
-
-        st.download_button(
-            "Download Trained Model",
-            model_buffer,
-            "trained_model.joblib",
-            "application/octet-stream"
-        )
-
-        if st.session_state.best_params is not None:
-
-            st.subheader("Optimized Parameters")
-
-            st.json(st.session_state.best_params)
-
-
-# =====================================================
-# 15. BUSINESS INSIGHTS
-# =====================================================
-
-elif selected_step == "Business Insights":
-
-    if st.session_state.df is None:
-
-        st.warning(
-            "Please upload a dataset or load the demo dataset first."
-        )
-
-    else:
-
-        df = st.session_state.df
-
-        st.subheader("📊 Business Insights & Recommendations")
-
-        st.write(
-            "Understand important data patterns, model performance "
-            "and potential actions using your dataset."
-        )
+        st.markdown("### Feature Importance")
 
         st.caption(
-            "Insights are generated from the available data. "
-            "Recommendations should be interpreted in the context "
-            "of the dataset and its real-world purpose."
+            "Permutation importance estimates how much model performance "
+            "changes when each input feature is shuffled."
         )
 
-        # DATASET OVERVIEW
+        try:
 
-        st.divider()
-
-        st.subheader("1. Dataset Overview")
-
-        col1, col2, col3, col4 = st.columns(4)
-
-        col1.metric("Total Records", len(df))
-        col2.metric("Total Features", df.shape[1])
-        col3.metric("Missing Values", int(df.isnull().sum().sum()))
-        col4.metric("Duplicate Rows", int(df.duplicated().sum()))
-
-        # DATA QUALITY
-
-        st.divider()
-
-        st.subheader("2. Data Quality Insights")
-
-        missing_values = df.isnull().sum()
-
-        columns_with_missing = missing_values[
-            missing_values > 0
-        ]
-
-        if len(columns_with_missing) > 0:
-
-            st.warning(
-                f"{len(columns_with_missing)} columns contain missing values."
-            )
-
-            st.dataframe(
-                columns_with_missing.rename(
-                    "Missing Values"
-                ).to_frame(),
-                use_container_width=True
-            )
-
-            st.write(
-                "**Recommendation:** Review missing values and apply "
-                "suitable imputation or removal methods."
-            )
-
-        else:
-
-            st.success(
-                "No missing values were found in the current dataset."
-            )
-
-        duplicate_count = int(df.duplicated().sum())
-
-        if duplicate_count > 0:
-
-            st.warning(
-                f"{duplicate_count} duplicate records were found."
-            )
-
-            st.write(
-                "**Recommendation:** Review duplicate records before "
-                "performing analysis or model training."
-            )
-
-        else:
-
-            st.success("No duplicate records were found.")
-
-        # NUMERICAL INSIGHTS
-
-        st.divider()
-
-        st.subheader("3. Numerical Data Insights")
-
-        numeric_df = df.select_dtypes(include=np.number)
-
-        if not numeric_df.empty:
-
-            numerical_summary = numeric_df.describe().transpose()
-
-            st.dataframe(
-                numerical_summary,
-                use_container_width=True
-            )
-
-            variability = numeric_df.std(
-                numeric_only=True
-            ).sort_values(ascending=False)
-
-            if not variability.empty:
-
-                st.write(
-                    f"**Highest variability:** {variability.index[0]} "
-                    f"(standard deviation: {variability.iloc[0]:.3f})"
+            importance = permutation_importance(
+                model,
+                X_test,
+                y_test,
+                n_repeats=5,
+                random_state=42,
+                scoring=(
+                    "accuracy"
+                    if task == "Classification"
+                    else "r2"
                 )
-
-                st.write(
-                    "**Recommendation:** Investigate highly variable "
-                    "features to understand whether their variation "
-                    "is meaningful or caused by unusual observations."
-                )
-
-        else:
-
-            st.info(
-                "No numerical columns are available for numerical analysis."
             )
 
-        # TARGET DISTRIBUTION
-
-        st.divider()
-
-        st.subheader("4. Target Distribution Insights")
-
-        if (
-            st.session_state.target is not None
-            and st.session_state.target in df.columns
-        ):
-
-            target_column = st.session_state.target
-
-        else:
-
-            target_column = st.selectbox(
-                "Choose a target column for distribution analysis",
-                df.columns.tolist(),
-                key="insight_target"
+            importance_df = pd.DataFrame({
+                "Feature": X_test.columns,
+                "Importance": importance.importances_mean
+            }).sort_values(
+                by="Importance",
+                ascending=False
             )
-
-        target_counts = df[target_column].value_counts(dropna=False)
-
-        if (
-            not pd.api.types.is_numeric_dtype(df[target_column])
-            or df[target_column].nunique() <= 15
-        ):
-
-            distribution_df = target_counts.reset_index()
-
-            distribution_df.columns = ["Category", "Count"]
 
             fig = px.bar(
-                distribution_df,
-                x="Category",
-                y="Count",
-                text="Count",
-                title=f"Distribution of {target_column}",
-                template="plotly_white"
+                importance_df,
+                x="Importance",
+                y="Feature",
+                orientation="h",
+                title="Feature Importance"
             )
 
             fig.update_layout(
-                font=dict(color="#263449"),
-                title_font_color="#17365D"
+                template="plotly_dark",
+                paper_bgcolor="#111722",
+                plot_bgcolor="#111722",
+                font_color="#E8EDF7"
             )
 
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(
+                fig,
+                use_container_width=True
+            )
 
-            if len(target_counts) > 0:
+            st.dataframe(
+                importance_df,
+                use_container_width=True
+            )
 
-                largest_category = target_counts.index[0]
+        except Exception as e:
 
-                largest_percentage = (
-                    target_counts.iloc[0] / len(df)
-                ) * 100
+            st.warning(f"Feature importance unavailable: {e}")
 
-                st.write(
-                    f"**Most frequent category:** {largest_category}"
-                )
 
-                st.write(
-                    f"**Percentage of records:** {largest_percentage:.2f}%"
-                )
+    # -----------------------------------------------------
+    # TRY IT
+    # -----------------------------------------------------
 
-                if largest_percentage >= 70:
+    with evaluation_tabs[3]:
 
-                    st.warning(
-                        "The target distribution is highly concentrated "
-                        "in one category. Check for class imbalance "
-                        "before classification."
+        st.markdown("### Try Your Model")
+
+        st.caption(
+            "Enter values for one new row. The model applies the same "
+            "preprocessing learned during training."
+        )
+
+        feature_columns = X_test.columns.tolist()
+
+        input_values = {}
+
+        input_columns = st.columns(3)
+
+        for i, column in enumerate(feature_columns):
+
+            with input_columns[i % 3]:
+
+                series = X_test[column]
+
+                if pd.api.types.is_numeric_dtype(series):
+
+                    default_value = float(
+                        series.median()
+                    )
+
+                    input_values[column] = st.number_input(
+                        column,
+                        value=default_value,
+                        key=f"predict_{column}"
                     )
 
                 else:
 
-                    st.info(
-                        "Review the category distribution to understand "
-                        "how observations are spread across groups."
-                    )
+                    options = series.dropna().unique().tolist()
 
-        else:
+                    if options:
 
-            st.write(df[target_column].describe())
+                        input_values[column] = st.selectbox(
+                            column,
+                            options,
+                            key=f"predict_{column}"
+                        )
 
-            st.write(
-                "**Recommendation:** Examine the target's distribution "
-                "and unusual values before using regression models."
+                    else:
+
+                        input_values[column] = st.text_input(
+                            column,
+                            key=f"predict_{column}"
+                        )
+
+        if st.button("Predict", type="primary"):
+
+            input_df = pd.DataFrame(
+                [input_values],
+                columns=feature_columns
             )
-
-        # FEATURE RELATIONSHIPS
-
-        st.divider()
-
-        st.subheader("5. Important Feature Relationships")
-
-        if len(numeric_df.columns) >= 2:
-
-            correlation = numeric_df.corr()
-
-            correlation_pairs = (
-                correlation.where(
-                    np.triu(
-                        np.ones(correlation.shape),
-                        k=1
-                    ).astype(bool)
-                )
-                .stack()
-                .reset_index()
-            )
-
-            correlation_pairs.columns = [
-                "Feature 1",
-                "Feature 2",
-                "Correlation"
-            ]
-
-            if not correlation_pairs.empty:
-
-                correlation_pairs["Absolute Correlation"] = (
-                    correlation_pairs["Correlation"].abs()
-                )
-
-                correlation_pairs = correlation_pairs.sort_values(
-                    by="Absolute Correlation",
-                    ascending=False
-                )
-
-                st.dataframe(
-                    correlation_pairs.drop(
-                        columns=["Absolute Correlation"]
-                    ),
-                    use_container_width=True
-                )
-
-                strongest = correlation_pairs.iloc[0]
-
-                st.write(
-                    f"**Strongest numerical relationship:** "
-                    f"{strongest['Feature 1']} and "
-                    f"{strongest['Feature 2']} "
-                    f"(correlation: {strongest['Correlation']:.3f})"
-                )
-
-                st.caption(
-                    "Correlation shows association, not causation."
-                )
-
-            fig = px.imshow(
-                correlation,
-                text_auto=".2f",
-                color_continuous_scale="RdBu_r",
-                zmin=-1,
-                zmax=1,
-                title="Feature Correlation Heatmap"
-            )
-
-            st.plotly_chart(fig, use_container_width=True)
-
-        else:
-
-            st.info(
-                "At least two numerical features are required "
-                "to calculate correlations."
-            )
-
-        # MODEL INSIGHTS
-
-        st.divider()
-
-        st.subheader("6. Machine Learning Model Insights")
-
-        if (
-            st.session_state.model is not None
-            and st.session_state.predictions is not None
-        ):
-
-            model = st.session_state.model
-            y_test = st.session_state.y_test
-            predictions = st.session_state.predictions
-            task = st.session_state.task
-
-            st.write(
-                "**Selected Model:**",
-                st.session_state.model_name
-            )
-
-            if task == "Classification":
-
-                accuracy = accuracy_score(y_test, predictions)
-
-                precision = precision_score(
-                    y_test,
-                    predictions,
-                    average="weighted",
-                    zero_division=0
-                )
-
-                recall = recall_score(
-                    y_test,
-                    predictions,
-                    average="weighted",
-                    zero_division=0
-                )
-
-                f1 = f1_score(
-                    y_test,
-                    predictions,
-                    average="weighted",
-                    zero_division=0
-                )
-
-                col1, col2, col3, col4 = st.columns(4)
-
-                col1.metric("Accuracy", f"{accuracy * 100:.2f}%")
-                col2.metric("Precision", round(precision, 4))
-                col3.metric("Recall", round(recall, 4))
-                col4.metric("F1 Score", round(f1, 4))
-
-                if accuracy >= 0.90:
-
-                    st.success(
-                        "The model achieved strong accuracy "
-                        "on the test dataset."
-                    )
-
-                elif accuracy >= 0.70:
-
-                    st.info(
-                        "The model achieved moderate accuracy. "
-                        "Further evaluation may improve performance."
-                    )
-
-                else:
-
-                    st.warning(
-                        "The model has relatively low test accuracy. "
-                        "Review features, data quality and model settings."
-                    )
-
-            else:
-
-                mae = mean_absolute_error(y_test, predictions)
-
-                rmse = np.sqrt(
-                    mean_squared_error(y_test, predictions)
-                )
-
-                r2 = r2_score(y_test, predictions)
-
-                col1, col2, col3 = st.columns(3)
-
-                col1.metric("MAE", round(mae, 4))
-                col2.metric("RMSE", round(rmse, 4))
-                col3.metric("R2 Score", round(r2, 4))
-
-                if r2 >= 0.80:
-
-                    st.success(
-                        "The model explains a high proportion "
-                        "of variation in the test target."
-                    )
-
-                elif r2 >= 0.50:
-
-                    st.info(
-                        "The model has moderate explanatory performance."
-                    )
-
-                else:
-
-                    st.warning(
-                        "The model's explanatory performance is limited. "
-                        "Review the features and model configuration."
-                    )
-
-            # FEATURE IMPORTANCE
-
-            st.subheader("Feature Importance Analysis")
 
             try:
 
-                importance_result = permutation_importance(
-                    model,
-                    st.session_state.X_test,
-                    st.session_state.y_test,
-                    n_repeats=5,
-                    random_state=42,
-                    scoring=(
-                        "accuracy"
-                        if task == "Classification"
-                        else "r2"
-                    ),
-                    n_jobs=-1
+                prediction = model.predict(input_df)[0]
+
+                st.success(
+                    f"Prediction: {prediction}"
                 )
 
-                importance_df = pd.DataFrame({
-                    "Feature": st.session_state.X_test.columns,
-                    "Importance": importance_result.importances_mean
-                })
+                if task == "Classification" and hasattr(
+                    model, "predict_proba"
+                ):
 
-                importance_df = importance_df.sort_values(
-                    by="Importance",
-                    ascending=False
-                )
+                    probabilities = model.predict_proba(
+                        input_df
+                    )[0]
 
-                st.dataframe(
-                    importance_df,
-                    use_container_width=True
-                )
+                    classes = model.classes_
 
-                fig = px.bar(
-                    importance_df,
-                    x="Importance",
-                    y="Feature",
-                    orientation="h",
-                    title="Feature Importance",
-                    template="plotly_white"
-                )
+                    probability_df = pd.DataFrame({
+                        "Class": classes,
+                        "Probability": probabilities
+                    })
 
-                fig.update_layout(
-                    font=dict(color="#263449"),
-                    title_font_color="#17365D"
-                )
+                    st.markdown("### Prediction Probabilities")
 
-                st.plotly_chart(fig, use_container_width=True)
-
-                if not importance_df.empty:
-
-                    top_feature = importance_df.iloc[0]["Feature"]
-
-                    st.write(
-                        f"**Most influential feature according to "
-                        f"permutation importance:** {top_feature}"
-                    )
-
-                    st.caption(
-                        "Permutation importance measures how model "
-                        "performance changes when a feature is shuffled. "
-                        "It is not proof of causation."
+                    st.dataframe(
+                        probability_df,
+                        use_container_width=True
                     )
 
             except Exception as e:
 
-                st.info(
-                    f"Feature importance could not be calculated: {e}"
-                )
+                st.error(f"Prediction failed: {e}")
 
-        else:
 
-            st.info(
-                "Train a machine learning model to see model performance "
-                "and feature importance insights here."
-            )
+    # -----------------------------------------------------
+    # EXPORT
+    # -----------------------------------------------------
 
-        # FINAL RECOMMENDATIONS
+    with evaluation_tabs[4]:
 
-        st.divider()
+        st.markdown("### Export Trained Model")
 
-        st.subheader("7. Recommendations")
+        model_bytes = io.BytesIO()
 
-        recommendations = []
-
-        if df.isnull().sum().sum() > 0:
-
-            recommendations.append(
-                "Handle missing values before model training."
-            )
-
-        if df.duplicated().sum() > 0:
-
-            recommendations.append(
-                "Review and remove duplicate records where appropriate."
-            )
-
-        if numeric_df.shape[1] >= 2:
-
-            recommendations.append(
-                "Review relationships between numerical features "
-                "to identify useful patterns."
-            )
-
-        if st.session_state.model is None:
-
-            recommendations.append(
-                "Train and evaluate machine learning models "
-                "to generate prediction-based insights."
-            )
-
-        else:
-
-            recommendations.append(
-                "Monitor model performance on new data "
-                "before using predictions in real decisions."
-            )
-
-            recommendations.append(
-                "Review the important features and investigate "
-                "whether they make sense in the business context."
-            )
-
-        recommendations.append(
-            "Collect updated and reliable data regularly "
-            "to maintain analysis quality."
+        joblib.dump(
+            model,
+            model_bytes
         )
 
-        for index, recommendation in enumerate(
-            recommendations,
-            start=1
-        ):
-
-            st.write(f"**{index}.** {recommendation}")
-
-        st.divider()
-
-        st.success(
-            "Business Insights Report Generated Successfully!"
-        )
-
-        # DOWNLOAD REPORT
-
-        report_text = []
-
-        report_text.append(
-            "ML AUTOPILOT - BUSINESS INSIGHTS REPORT"
-        )
-
-        report_text.append("=" * 50)
-
-        report_text.append(
-            f"Dataset Source: {st.session_state.dataset_source}"
-        )
-
-        report_text.append(f"Total Records: {len(df)}")
-
-        report_text.append(f"Total Columns: {df.shape[1]}")
-
-        report_text.append(
-            f"Missing Values: {int(df.isnull().sum().sum())}"
-        )
-
-        report_text.append(
-            f"Duplicate Rows: {int(df.duplicated().sum())}"
-        )
-
-        report_text.append("")
-
-        report_text.append("RECOMMENDATIONS")
-        report_text.append("-" * 30)
-
-        for index, recommendation in enumerate(
-            recommendations,
-            start=1
-        ):
-
-            report_text.append(
-                f"{index}. {recommendation}"
-            )
-
-        if st.session_state.model is not None:
-
-            report_text.append("")
-            report_text.append("MODEL INFORMATION")
-
-            report_text.append(
-                f"Model: {st.session_state.model_name}"
-            )
-
-            report_text.append(
-                f"Task: {st.session_state.task}"
-            )
-
-            if st.session_state.task == "Classification":
-
-                report_text.append(f"Accuracy: {accuracy:.4f}")
-                report_text.append(f"Precision: {precision:.4f}")
-                report_text.append(f"Recall: {recall:.4f}")
-                report_text.append(f"F1 Score: {f1:.4f}")
-
-            else:
-
-                report_text.append(f"MAE: {mae:.4f}")
-                report_text.append(f"RMSE: {rmse:.4f}")
-                report_text.append(f"R2 Score: {r2:.4f}")
-
-        report_content = "\n".join(report_text)
+        model_bytes.seek(0)
 
         st.download_button(
-            "📥 Download Business Insights Report",
-            report_content,
-            "business_insights_report.txt",
-            "text/plain"
+            label="Download Trained Model",
+            data=model_bytes,
+            file_name="ml_autopilot_model.pkl",
+            mime="application/octet-stream",
+            use_container_width=True
+        )
+
+        st.markdown("### Export Predictions")
+
+        prediction_export = pd.DataFrame({
+            "Actual": y_test.values,
+            "Predicted": predictions
+        })
+
+        csv_data = prediction_export.to_csv(
+            index=False
+        ).encode("utf-8")
+
+        st.download_button(
+            label="Download Predictions CSV",
+            data=csv_data,
+            file_name="model_predictions.csv",
+            mime="text/csv",
+            use_container_width=True
+        )
+
+        st.markdown("### Export Model Report")
+
+        report_text = create_report()
+
+        st.download_button(
+            label="Download Model Report",
+            data=report_text,
+            file_name="ml_autopilot_report.txt",
+            mime="text/plain",
+            use_container_width=True
         )
 
 
-# =====================================================
-# 16. FOOTER
-# =====================================================
+# =========================================================
+# HYPERPARAMETER OPTIMIZATION
+# =========================================================
 
 st.divider()
 
+st.markdown("## 🛠️ Hyperparameter Optimization")
+
 st.caption(
-    "ML AutoPilot | Automated Machine Learning Platform"
+    "Use GridSearchCV to search for better model parameters."
 )
+
+if st.session_state.trained_model is not None:
+
+    if st.button("Run Hyperparameter Optimization"):
+
+        try:
+
+            model = get_models(
+                st.session_state.task
+            )[st.session_state.model_name]
+
+            param_grid = get_param_grid(
+                st.session_state.model_name
+            )
+
+            if not param_grid:
+
+                st.info(
+                    "No optimization grid is configured for this model."
+                )
+
+            else:
+
+                X_train = st.session_state.X_train
+                y_train = st.session_state.y_train
+
+                pipeline = build_pipeline(
+                    X_train,
+                    model,
+                    st.session_state.scaling
+                )
+
+                if st.session_state.task == "Classification":
+
+                    cv = get_cv_value(y_train)
+
+                    if cv < 2:
+                        raise ValueError(
+                            "Not enough samples per class for cross-validation."
+                        )
+
+                    scoring = "accuracy"
+
+                else:
+
+                    cv = min(5, len(y_train))
+
+                    if cv < 2:
+                        raise ValueError(
+                            "Not enough training rows for cross-validation."
+                        )
+
+                    scoring = "r2"
+
+                search = GridSearchCV(
+                    pipeline,
+                    param_grid,
+                    cv=cv,
+                    scoring=scoring,
+                    n_jobs=-1
+                )
+
+                with st.spinner("Searching for the best parameters..."):
+
+                    search.fit(X_train, y_train)
+
+                st.session_state.optimization_model = search.best_estimator_
+
+                st.success("Optimization completed!")
+
+                st.markdown("### Best Parameters")
+
+                st.json(search.best_params_)
+
+                st.metric(
+                    "Best Cross-Validation Score",
+                    round(search.best_score_, 4)
+                )
+
+                st.info(
+                    "The optimized model is saved separately. "
+                    "Your original trained model remains unchanged."
+                )
+
+                optimized_bytes = io.BytesIO()
+
+                joblib.dump(
+                    search.best_estimator_,
+                    optimized_bytes
+                )
+
+                optimized_bytes.seek(0)
+
+                st.download_button(
+                    "Download Optimized Model",
+                    data=optimized_bytes,
+                    file_name="optimized_ml_model.pkl",
+                    mime="application/octet-stream"
+                )
+
+        except Exception as e:
+
+            st.error(f"Optimization failed: {e}")
+
+else:
+
+    st.info(
+        "Train a model first to use hyperparameter optimization."
+    )
+
+
+# =========================================================
+# BUSINESS INSIGHTS
+# =========================================================
+
+st.divider()
+
+st.markdown("## 💡 Business Insights")
+
+st.caption(
+    "Understand model performance and identify useful patterns "
+    "from your dataset."
+)
+
+if st.session_state.trained_model is not None:
+
+    insight_df = st.session_state.df.copy()
+
+    st.markdown("### Dataset Insights")
+
+    c1, c2, c3 = st.columns(3)
+
+    with c1:
+
+        st.metric(
+            "Total Records",
+            f"{len(insight_df):,}"
+        )
+
+    with c2:
+
+        st.metric(
+            "Total Features",
+            f"{insight_df.shape[1] - 1:,}"
+        )
+
+    with c3:
+
+        st.metric(
+            "Model",
+            st.session_state.model_name
+        )
+
+    st.markdown("### Target Distribution")
+
+    target_column = st.session_state.target
+
+    if target_column in insight_df.columns:
+
+        if (
+            st.session_state.task == "Classification"
+            or not pd.api.types.is_numeric_dtype(
+                insight_df[target_column]
+            )
+        ):
+
+            target_counts = (
+                insight_df[target_column]
+                .value_counts(dropna=False)
+                .reset_index()
+            )
+
+            target_counts.columns = [
+                "Category",
+                "Count"
+            ]
+
+            fig = px.bar(
+                target_counts,
+                x="Category",
+                y="Count",
+                title="Target Category Distribution"
+            )
+
+            fig.update_layout(
+                template="plotly_dark",
+                paper_bgcolor="#111722",
+                plot_bgcolor="#111722",
+                font_color="#E8EDF7"
+            )
+
+            st.plotly_chart(
+                fig,
+                use_container_width=True
+            )
+
+        else:
+
+            fig = px.histogram(
+                insight_df,
+                x=target_column,
+                title="Target Value Distribution"
+            )
+
+            fig.update_layout(
+                template="plotly_dark",
+                paper_bgcolor="#111722",
+                plot_bgcolor="#111722",
+                font_color="#E8EDF7"
+            )
+
+            st.plotly_chart(
+                fig,
+                use_container_width=True
+            )
+
+    st.markdown("### Business Recommendations")
+
+    if st.session_state.task == "Classification":
+
+        accuracy = st.session_state.results["Accuracy"]
+
+        if accuracy >= 0.90:
+
+            st.success(
+                "The model has strong test accuracy. "
+                "Validate it on new real-world data before deployment."
+            )
+
+        elif accuracy >= 0.75:
+
+            st.info(
+                "The model shows reasonable predictive performance. "
+                "Further feature engineering and tuning may improve results."
+            )
+
+        else:
+
+            st.warning(
+                "The model performance needs improvement. "
+                "Review data quality, class balance, and feature selection."
+            )
+
+    else:
+
+        r2 = st.session_state.results["R2 Score"]
+
+        if r2 >= 0.80:
+
+            st.success(
+                "The model explains a strong proportion of target variation. "
+                "Validate performance on unseen real-world data."
+            )
+
+        elif r2 >= 0.50:
+
+            st.info(
+                "The model has moderate predictive performance. "
+                "Try feature engineering and parameter optimization."
+            )
+
+        else:
+
+            st.warning(
+                "The model has limited explanatory performance. "
+                "Review feature quality, outliers, and target relationships."
+            )
+
+    st.markdown("### Feature Importance Insights")
+
+    try:
+
+        importance = permutation_importance(
+            st.session_state.trained_model,
+            st.session_state.X_test,
+            st.session_state.y_test,
+            n_repeats=5,
+            random_state=42,
+            scoring=(
+                "accuracy"
+                if st.session_state.task == "Classification"
+                else "r2"
+            )
+        )
+
+        importance_df = pd.DataFrame({
+            "Feature": st.session_state.X_test.columns,
+            "Importance": importance.importances_mean
+        }).sort_values(
+            by="Importance",
+            ascending=False
+        )
+
+        if not importance_df.empty:
+
+            top_feature = importance_df.iloc[0]["Feature"]
+
+            st.info(
+                f"Most influential feature according to permutation "
+                f"importance: **{top_feature}**."
+            )
+
+            st.caption(
+                "Importance is an estimate of how much model performance "
+                "changes when a feature is shuffled. It does not prove "
+                "causation."
+            )
+
+    except Exception as e:
+
+        st.warning(
+            f"Feature insights could not be generated: {e}"
+        )
+
+else:
+
+    st.info(
+        "Train a model to generate business insights and recommendations."
+    )
+
+
+# =========================================================
+# FOOTER
+# =========================================================
+
+st.divider()
+
+st.markdown("""
+<div style="
+    background:#101522;
+    border:1px solid #293447;
+    border-radius:12px;
+    padding:20px;
+    text-align:center;
+">
+    <h4 style="color:#FFFFFF; margin-bottom:5px;">
+        🤖 ML AutoPilot
+    </h4>
+    <p style="color:#AAB5C7; margin:0;">
+        Automated Machine Learning Platform
+    </p>
+    <p style="color:#71829D; font-size:12px; margin-top:8px;">
+        Data Preparation | Model Training | Evaluation | Optimization
+    </p>
+</div>
+""", unsafe_allow_html=True)
