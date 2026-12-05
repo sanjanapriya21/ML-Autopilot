@@ -132,6 +132,28 @@ def show_chart(fig):
     )
 
 
+def choice(container, label, options, **kwargs):
+
+    # Option buttons (radio) are always readable on dark backgrounds.
+    # Very long lists fall back to a normal dropdown.
+
+    options = list(options)
+
+    if len(options) <= 12:
+        return container.radio(
+            label,
+            options,
+            horizontal=True,
+            **kwargs
+        )
+
+    return container.selectbox(
+        label,
+        options,
+        **kwargs
+    )
+
+
 def show_table(data):
 
     # Renders a dark, always-readable HTML table (does not depend
@@ -874,6 +896,51 @@ html body [data-testid="stSidebar"] [role="radiogroup"] label > div:first-child 
     background-color: transparent !important;
 }
 
+/* =====================================================
+   OPTION BUTTONS (replace dropdowns, always visible)
+   ===================================================== */
+
+html body [data-testid="stMain"] [data-testid="stRadio"] [role="radiogroup"],
+html body section.main [data-testid="stRadio"] [role="radiogroup"] {
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+html body [data-testid="stMain"] [data-testid="stRadio"] label,
+html body section.main [data-testid="stRadio"] label {
+    background-color: #0D111A !important;
+    border: 1px solid #2F3850;
+    border-radius: 10px;
+    padding: 9px 16px;
+    margin: 0;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+html body [data-testid="stMain"] [data-testid="stRadio"] label:hover,
+html body section.main [data-testid="stRadio"] label:hover {
+    border-color: #5B8CFF;
+    background-color: #131B2E !important;
+}
+
+html body [data-testid="stMain"] [data-testid="stRadio"] label:has(input:checked),
+html body section.main [data-testid="stRadio"] label:has(input:checked) {
+    border-color: #5B8CFF;
+    background-color: #1C2B52 !important;
+    box-shadow: 0 0 0 1px #5B8CFF;
+}
+
+html body [data-testid="stMain"] [data-testid="stRadio"] label p,
+html body [data-testid="stMain"] [data-testid="stRadio"] label span,
+html body [data-testid="stMain"] [data-testid="stRadio"] label div[data-testid="stMarkdownContainer"] *,
+html body section.main [data-testid="stRadio"] label p,
+html body section.main [data-testid="stRadio"] label div[data-testid="stMarkdownContainer"] * {
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+    font-weight: 500;
+    font-size: 15px;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
@@ -1352,7 +1419,7 @@ elif selected_step == "EDA":
 
             if numeric_columns:
 
-                column = st.selectbox(
+                column = choice(st, 
                     "Select Numerical Column",
                     numeric_columns,
                     key="hist"
@@ -1380,7 +1447,7 @@ elif selected_step == "EDA":
 
             if numeric_columns:
 
-                column = st.selectbox(
+                column = choice(st, 
                     "Select Column",
                     numeric_columns,
                     key="box"
@@ -1409,13 +1476,13 @@ elif selected_step == "EDA":
 
                 col1, col2 = st.columns(2)
 
-                x = col1.selectbox(
+                x = choice(col1, 
                     "X-axis",
                     numeric_columns,
                     key="scatter_x"
                 )
 
-                y = col2.selectbox(
+                y = choice(col2, 
                     "Y-axis",
                     numeric_columns,
                     index=1,
@@ -1509,12 +1576,12 @@ missing_df
             exclude=np.number
         ).columns.tolist()
 
-        numeric_method = st.selectbox(
+        numeric_method = choice(st, 
             "Numerical Missing Value Method",
             ["Mean", "Median", "Mode", "Drop Rows"]
         )
 
-        categorical_method = st.selectbox(
+        categorical_method = choice(st, 
             "Categorical Missing Value Method",
             ["Mode", "Drop Rows"]
         )
@@ -1693,7 +1760,7 @@ elif selected_step == "Preprocessing":
             "No Scaling"
         ]
 
-        scaling = st.selectbox(
+        scaling = choice(st, 
             "Select Feature Scaling Method",
             scaling_options,
             index=scaling_options.index(
@@ -1706,7 +1773,7 @@ elif selected_step == "Preprocessing":
             "No Encoding"
         ]
 
-        encoding = st.selectbox(
+        encoding = choice(st, 
             "Categorical Encoding",
             encoding_options,
             index=encoding_options.index(
@@ -1749,7 +1816,7 @@ elif selected_step == "Train-Test Split":
 
         st.subheader("Train-Test Split")
 
-        target = st.selectbox(
+        target = choice(st, 
             "Select Target Column",
             df.columns.tolist()
         )
@@ -1767,7 +1834,7 @@ elif selected_step == "Train-Test Split":
             value=42
         )
 
-        task = st.selectbox(
+        task = choice(st, 
             "Select Machine Learning Task",
             ["Classification", "Regression"]
         )
@@ -2065,7 +2132,7 @@ comparison_df
 
         st.subheader("Train Your Selected Model")
 
-        selected_model = st.selectbox(
+        selected_model = choice(st, 
             "Choose Machine Learning Algorithm",
             list(models.keys())
         )
@@ -2726,7 +2793,7 @@ numerical_summary
 
         else:
 
-            target_column = st.selectbox(
+            target_column = choice(st, 
                 "Choose a target column for distribution analysis",
                 df.columns.tolist(),
                 key="insight_target"
@@ -3299,5 +3366,5 @@ importance_df
 st.divider()
 
 st.caption(
-    "ML AutoPilot | Automated Machine Learning Platform | UI v3"
+    "ML AutoPilot | Automated Machine Learning Platform | UI v4"
 )
