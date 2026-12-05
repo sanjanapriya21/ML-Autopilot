@@ -814,6 +814,66 @@ html body .stApp .stDownloadButton > button:hover {
     background: linear-gradient(180deg, #7FA6FF 0%, #5B8CFF 100%) !important;
 }
 
+/* =====================================================
+   SELECTBOX FIX (v3) - cover every possible wrapper
+   ===================================================== */
+
+html body .stApp [data-testid="stSelectbox"] [data-baseweb="select"],
+html body .stApp [data-testid="stSelectbox"] [data-baseweb="select"] *,
+html body .stApp [data-testid="stSelectbox"] [role="combobox"],
+html body .stApp [data-testid="stSelectbox"] [role="combobox"] *,
+html body .stApp [data-testid="stSelectbox"] div:has(> [data-baseweb="select"]),
+html body .stApp [data-testid="stMultiSelect"] [data-baseweb="select"],
+html body .stApp [data-testid="stMultiSelect"] [data-baseweb="select"] *,
+html body .stApp div[data-baseweb="select"] > div,
+html body .stApp div[data-baseweb="select"] > div > div,
+html body .stApp div[data-baseweb="select"] > div > div > div {
+    background-color: #0D111A !important;
+    background-image: none !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+    opacity: 1 !important;
+}
+
+html body .stApp [data-testid="stSelectbox"] [data-baseweb="select"] > div {
+    border: 1px solid #2F3850 !important;
+    border-radius: 10px !important;
+    min-height: 48px;
+}
+
+html body .stApp [data-testid="stSelectbox"] [data-baseweb="select"] input {
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+}
+
+html body .stApp [data-testid="stSelectbox"] svg,
+html body .stApp [data-testid="stSelectbox"] svg * {
+    fill: #FFFFFF !important;
+    color: #FFFFFF !important;
+    background: transparent !important;
+}
+
+/* labels stay transparent */
+
+html body .stApp [data-testid="stWidgetLabel"],
+html body .stApp [data-testid="stWidgetLabel"] * {
+    background-color: transparent !important;
+    background-image: none !important;
+}
+
+/* ---------- Slider (blue instead of red) ---------- */
+
+html body .stApp [data-testid="stSlider"] [role="slider"] {
+    background-color: #5B8CFF !important;
+    border-color: #5B8CFF !important;
+}
+
+/* ---------- Sidebar radio dots ---------- */
+
+html body [data-testid="stSidebar"] [role="radiogroup"] label > div:first-child {
+    background-color: transparent !important;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
@@ -3239,5 +3299,5 @@ importance_df
 st.divider()
 
 st.caption(
-    "ML AutoPilot | Automated Machine Learning Platform"
+    "ML AutoPilot | Automated Machine Learning Platform | UI v3"
 )
