@@ -77,7 +77,7 @@ ML-AutoPilot/
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/ML-AutoPilot.git
+git clone https://github.com/sanjanapriya21/ML-AutoPilot.git
 ```
 
 ### 2. Navigate to the Project Folder
@@ -115,8 +115,3 @@ streamlit run main.py
 
 The objective of ML AutoPilot is to simplify the machine learning process by providing an automated platform where users can perform end-to-end machine learning tasks through an easy-to-use interface without writing separate code for each step.
 
-## 👩‍💻 Developed By
-
-**ML AutoPilot – Automated Machine Learning Platform**
-
-Built with ❤️ using Python and Streamlit.
