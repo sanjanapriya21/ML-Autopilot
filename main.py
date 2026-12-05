@@ -1,3 +1,4 @@
+
 import streamlit as st
 import pandas as pd
 import numpy as np
@@ -59,53 +60,222 @@ st.set_page_config(
 
 
 # =====================================================
-# 2. CUSTOM CSS
+# 2. PROFESSIONAL CUSTOM CSS
 # =====================================================
 
 st.markdown("""
 <style>
 
+/* Main background */
 .stApp {
-    background-color: #F4F7FB;
+    background-color: #F4F7FC;
+    color: #1E293B;
 }
 
+[data-testid="stAppViewContainer"] {
+    background-color: #F4F7FC;
+}
+
+/* Global text visibility */
+.stApp p,
+.stApp span,
+.stApp label,
+.stApp li,
+.stApp small,
+.stApp .stMarkdown,
+.stApp .stMarkdown p {
+    color: #263449;
+}
+
+/* Headings */
+.stApp h1 {
+    color: #142D4E !important;
+    font-size: 2.3rem !important;
+    font-weight: 800 !important;
+}
+
+.stApp h2 {
+    color: #183B63 !important;
+    font-size: 1.7rem !important;
+    font-weight: 700 !important;
+}
+
+.stApp h3 {
+    color: #24517D !important;
+    font-size: 1.3rem !important;
+    font-weight: 650 !important;
+}
+
+/* Main title */
+.main-title {
+    color: #15365B !important;
+    font-size: 40px !important;
+    font-weight: 800 !important;
+    letter-spacing: -1px;
+    margin-bottom: 5px;
+}
+
+/* Sidebar */
 [data-testid="stSidebar"] {
-    background-color: #172B4D;
+    background-color: #142B49;
+}
+
+[data-testid="stSidebar"] > div:first-child {
+    background-color: #142B49;
 }
 
 [data-testid="stSidebar"] * {
-    color: white;
+    color: #F8FAFC;
 }
 
+[data-testid="stSidebar"] .stRadio label {
+    color: #F1F5F9 !important;
+    font-weight: 500;
+}
+
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {
+    color: #E2E8F0 !important;
+}
+
+/* Sidebar alerts */
 [data-testid="stSidebar"] [data-testid="stAlert"] {
-    background-color: #EAF2FF !important;
-    border-radius: 10px !important;
+    background-color: #E8F1FF !important;
+    border-radius: 10px;
 }
 
-[data-testid="stSidebar"] [data-testid="stAlert"],
 [data-testid="stSidebar"] [data-testid="stAlert"] *,
-[data-testid="stSidebar"] [data-testid="stAlert"] p,
-[data-testid="stSidebar"] [data-testid="stAlert"] span {
-    color: #172B4D !important;
+[data-testid="stSidebar"] [data-testid="stAlert"] p {
+    color: #17365D !important;
 }
 
-.main-title {
-    color: #172B4D;
-    font-size: 34px;
-    font-weight: bold;
+/* Buttons */
+.stButton > button,
+.stDownloadButton > button {
+    background-color: #2563EB !important;
+    color: #FFFFFF !important;
+    border: 1px solid #2563EB !important;
+    border-radius: 9px !important;
+    padding: 9px 18px !important;
+    font-weight: 600 !important;
+    transition: 0.2s ease;
 }
 
-.stButton > button {
+.stButton > button:hover,
+.stDownloadButton > button:hover {
+    background-color: #1D4ED8 !important;
+    border-color: #1D4ED8 !important;
+    color: #FFFFFF !important;
+}
+
+/* Input fields */
+.stTextInput input,
+.stNumberInput input,
+.stTextArea textarea,
+.stSelectbox div[data-baseweb="select"] > div,
+.stMultiSelect div[data-baseweb="select"] > div {
+    background-color: #FFFFFF !important;
+    color: #1E293B !important;
+    border: 1px solid #CBD5E1 !important;
+    border-radius: 8px !important;
+}
+
+/* Input labels */
+.stTextInput label,
+.stNumberInput label,
+.stSelectbox label,
+.stMultiSelect label,
+.stSlider label,
+.stFileUploader label,
+.stRadio label,
+.stCheckbox label {
+    color: #243B53 !important;
+    font-weight: 600 !important;
+}
+
+/* Dropdown options */
+[role="listbox"],
+[role="option"] {
+    background-color: #FFFFFF !important;
+    color: #1E293B !important;
+}
+
+[role="option"]:hover {
+    background-color: #EAF2FF !important;
+}
+
+/* Tabs */
+.stTabs [data-baseweb="tab-list"] {
+    gap: 10px;
+    border-bottom: 1px solid #DCE4EF;
+}
+
+.stTabs [data-baseweb="tab"] {
+    color: #475569 !important;
+    font-weight: 600 !important;
+}
+
+.stTabs [aria-selected="true"] {
+    color: #2563EB !important;
+    border-bottom-color: #2563EB !important;
+}
+
+/* Metric cards */
+[data-testid="stMetric"] {
+    background-color: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+[data-testid="stMetricLabel"] {
+    color: #64748B !important;
+}
+
+[data-testid="stMetricValue"] {
+    color: #17365D !important;
+    font-weight: 750 !important;
+}
+
+/* Dataframes */
+[data-testid="stDataFrame"] {
+    border: 1px solid #DCE4EF;
+    border-radius: 9px;
+    overflow: hidden;
+}
+
+/* Alerts */
+[data-testid="stAlert"] {
+    border-radius: 10px;
+}
+
+/* File uploader */
+[data-testid="stFileUploader"] {
+    background-color: #FFFFFF;
+    border: 1px dashed #94A3B8;
+    border-radius: 12px;
+    padding: 12px;
+}
+
+/* Dividers */
+hr {
+    border-color: #DCE4EF !important;
+}
+
+/* Captions */
+.stCaption,
+[data-testid="stCaptionContainer"] {
+    color: #64748B !important;
+}
+
+/* Progress bar */
+.stProgress > div > div > div {
     background-color: #2563EB;
-    color: white !important;
-    border-radius: 8px;
-    border: none;
-    padding: 8px 20px;
 }
 
-.stButton > button:hover {
-    background-color: #1D4ED8;
-    color: white !important;
+/* Footer */
+footer {
+    visibility: hidden;
 }
 
 </style>
@@ -137,7 +307,6 @@ defaults = {
 }
 
 for key, value in defaults.items():
-
     if key not in st.session_state:
         st.session_state[key] = value
 
@@ -147,7 +316,6 @@ for key, value in defaults.items():
 # =====================================================
 
 def reset_model_results():
-
     st.session_state.model = None
     st.session_state.predictions = None
     st.session_state.metrics = None
@@ -157,7 +325,6 @@ def reset_model_results():
 
 
 def reset_dataset_workflow():
-
     st.session_state.X_train = None
     st.session_state.X_test = None
     st.session_state.y_train = None
@@ -169,17 +336,14 @@ def reset_dataset_workflow():
 
 
 def load_dataset(df, source):
-
     st.session_state.df = df.copy()
     st.session_state.dataset_source = source
-
     reset_dataset_workflow()
 
 
 def get_models(task):
 
     if task == "Classification":
-
         return {
             "Logistic Regression": LogisticRegression(max_iter=1000),
             "Decision Tree": DecisionTreeClassifier(random_state=42),
@@ -209,17 +373,8 @@ def build_model_pipeline(model, X_train):
 
     transformers = []
 
-    scaling = st.session_state.get(
-        "scaling",
-        "StandardScaler"
-    )
-
-    encoding = st.session_state.get(
-        "encoding",
-        "OneHotEncoder"
-    )
-
-    # Numerical preprocessing
+    scaling = st.session_state.get("scaling", "StandardScaler")
+    encoding = st.session_state.get("encoding", "OneHotEncoder")
 
     if numeric_features:
 
@@ -228,22 +383,13 @@ def build_model_pipeline(model, X_train):
         ]
 
         if scaling == "StandardScaler":
-
-            numeric_steps.append(
-                ("scaler", StandardScaler())
-            )
+            numeric_steps.append(("scaler", StandardScaler()))
 
         elif scaling == "MinMaxScaler":
-
-            numeric_steps.append(
-                ("scaler", MinMaxScaler())
-            )
+            numeric_steps.append(("scaler", MinMaxScaler()))
 
         elif scaling == "RobustScaler":
-
-            numeric_steps.append(
-                ("scaler", RobustScaler())
-            )
+            numeric_steps.append(("scaler", RobustScaler()))
 
         numeric_pipeline = Pipeline(numeric_steps)
 
@@ -251,41 +397,25 @@ def build_model_pipeline(model, X_train):
             ("numeric", numeric_pipeline, numeric_features)
         )
 
-    # Categorical preprocessing
-
     if categorical_features:
 
         if encoding != "OneHotEncoder":
-
             raise ValueError(
                 "Categorical columns require OneHotEncoder. "
                 "Please choose OneHotEncoder."
             )
 
         categorical_pipeline = Pipeline([
-            (
-                "imputer",
-                SimpleImputer(strategy="most_frequent")
-            ),
-            (
-                "encoder",
-                OneHotEncoder(handle_unknown="ignore")
-            )
+            ("imputer", SimpleImputer(strategy="most_frequent")),
+            ("encoder", OneHotEncoder(handle_unknown="ignore"))
         ])
 
         transformers.append(
-            (
-                "categorical",
-                categorical_pipeline,
-                categorical_features
-            )
+            ("categorical", categorical_pipeline, categorical_features)
         )
 
     if not transformers:
-
-        raise ValueError(
-            "No usable feature columns found."
-        )
+        raise ValueError("No usable feature columns found.")
 
     preprocessor = ColumnTransformer(
         transformers=transformers
@@ -300,11 +430,7 @@ def build_model_pipeline(model, X_train):
 def get_cv_value(task, y_train):
 
     if task == "Classification":
-
-        min_class_count = int(
-            y_train.value_counts().min()
-        )
-
+        min_class_count = int(y_train.value_counts().min())
         return min(5, min_class_count)
 
     return min(5, len(y_train))
@@ -315,11 +441,7 @@ def get_identifier_columns(df, target):
     return [
         col for col in df.columns
         if col != target and (
-            col.strip().lower() in [
-                "id",
-                "index",
-                "row_id"
-            ]
+            col.strip().lower() in ["id", "index", "row_id"]
             or col.strip().lower().endswith("_id")
         )
     ]
@@ -330,10 +452,9 @@ def get_identifier_columns(df, target):
 # =====================================================
 
 st.sidebar.title("🤖 ML AutoPilot")
-
 st.sidebar.markdown("---")
 
-st.sidebar.subheader("ML Workflow")
+st.sidebar.subheader("ML WORKFLOW")
 
 steps = [
     "Upload Dataset",
@@ -367,7 +488,6 @@ if st.session_state.df is not None:
     )
 
 else:
-
     st.sidebar.warning("Upload Dataset First")
 
 
@@ -380,11 +500,11 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-st.subheader(
-    "Automated Machine Learning Workflow"
+st.markdown(
+    "### Automated Machine Learning Workflow"
 )
 
-st.write(
+st.markdown(
     "Upload, explore, clean, preprocess, train and optimize "
     "machine learning models through one platform."
 )
@@ -395,7 +515,7 @@ st.header(selected_step)
 
 
 # =====================================================
-# 7. UPLOAD DATASET AND DEMO DATASET
+# 7. UPLOAD DATASET
 # =====================================================
 
 if selected_step == "Upload Dataset":
@@ -419,96 +539,55 @@ if selected_step == "Upload Dataset":
 
             file_bytes = uploaded_file.getvalue()
 
-            signature = hashlib.md5(
-                file_bytes
-            ).hexdigest()
+            signature = hashlib.md5(file_bytes).hexdigest()
 
             if signature != st.session_state.dataset_signature:
 
                 try:
-
-                    df = pd.read_csv(
-                        io.BytesIO(file_bytes)
-                    )
+                    df = pd.read_csv(io.BytesIO(file_bytes))
 
                     if df.empty:
-
-                        st.error(
-                            "The uploaded dataset is empty."
-                        )
+                        st.error("The uploaded dataset is empty.")
 
                     else:
-
-                        load_dataset(
-                            df,
-                            "Uploaded CSV"
-                        )
-
+                        load_dataset(df, "Uploaded CSV")
                         st.session_state.dataset_signature = signature
-
-                        st.success(
-                            "Dataset uploaded successfully!"
-                        )
+                        st.success("Dataset uploaded successfully!")
 
                 except Exception as e:
-
-                    st.error(
-                        f"Unable to read dataset: {e}"
-                    )
+                    st.error(f"Unable to read dataset: {e}")
 
     with col2:
 
-        if st.button(
-            "🌸 Load Demo Dataset",
-            use_container_width=True
-        ):
+        if st.button("🌸 Load Demo Dataset", use_container_width=True):
 
             iris = load_iris(as_frame=True)
 
-            demo_df = iris.frame.drop(
-                columns=["target"]
-            ).copy()
+            demo_df = iris.frame.drop(columns=["target"]).copy()
 
             demo_df["Species"] = pd.Categorical.from_codes(
                 iris.target,
                 iris.target_names
             )
 
-            load_dataset(
-                demo_df,
-                "Iris Demo Dataset"
-            )
+            load_dataset(demo_df, "Iris Demo Dataset")
 
             st.session_state.dataset_signature = None
 
-            st.success(
-                "Demo dataset loaded successfully!"
-            )
+            st.success("Demo dataset loaded successfully!")
 
     if st.session_state.df is not None:
 
         df = st.session_state.df
 
         st.divider()
-
         st.subheader("Dataset Overview")
 
         col1, col2, col3 = st.columns(3)
 
-        col1.metric(
-            "Total Rows",
-            df.shape[0]
-        )
-
-        col2.metric(
-            "Total Columns",
-            df.shape[1]
-        )
-
-        col3.metric(
-            "Missing Values",
-            int(df.isnull().sum().sum())
-        )
+        col1.metric("Total Rows", df.shape[0])
+        col2.metric("Total Columns", df.shape[1])
+        col3.metric("Missing Values", int(df.isnull().sum().sum()))
 
         st.caption(
             f"Current dataset: {st.session_state.dataset_source}"
@@ -516,10 +595,7 @@ if selected_step == "Upload Dataset":
 
         st.subheader("Dataset Preview")
 
-        st.dataframe(
-            df.head(10),
-            use_container_width=True
-        )
+        st.dataframe(df.head(10), use_container_width=True)
 
         st.subheader("Dataset Information")
 
@@ -529,10 +605,7 @@ if selected_step == "Upload Dataset":
             "Non-Null Count": df.notnull().sum().values
         })
 
-        st.dataframe(
-            info_df,
-            use_container_width=True
-        )
+        st.dataframe(info_df, use_container_width=True)
 
         st.subheader("Statistical Summary")
 
@@ -551,10 +624,7 @@ if selected_step == "Upload Dataset":
             ).round(2)
         })
 
-        st.dataframe(
-            missing_df,
-            use_container_width=True
-        )
+        st.dataframe(missing_df, use_container_width=True)
 
 
 # =====================================================
@@ -565,9 +635,7 @@ elif selected_step == "EDA":
 
     if st.session_state.df is None:
 
-        st.warning(
-            "Please upload or load a demo dataset first."
-        )
+        st.warning("Please upload or load a demo dataset first.")
 
     else:
 
@@ -604,16 +672,10 @@ elif selected_step == "EDA":
                     template="plotly_white"
                 )
 
-                st.plotly_chart(
-                    fig,
-                    use_container_width=True
-                )
+                st.plotly_chart(fig, use_container_width=True)
 
             else:
-
-                st.warning(
-                    "No numerical columns available."
-                )
+                st.warning("No numerical columns available.")
 
         with tab2:
 
@@ -634,16 +696,10 @@ elif selected_step == "EDA":
                     template="plotly_white"
                 )
 
-                st.plotly_chart(
-                    fig,
-                    use_container_width=True
-                )
+                st.plotly_chart(fig, use_container_width=True)
 
             else:
-
-                st.warning(
-                    "No numerical columns available."
-                )
+                st.warning("No numerical columns available.")
 
         with tab3:
 
@@ -674,13 +730,9 @@ elif selected_step == "EDA":
                     template="plotly_white"
                 )
 
-                st.plotly_chart(
-                    fig,
-                    use_container_width=True
-                )
+                st.plotly_chart(fig, use_container_width=True)
 
             else:
-
                 st.warning(
                     "At least two numerical columns are required."
                 )
@@ -702,13 +754,9 @@ elif selected_step == "EDA":
                     title="Feature Correlation"
                 )
 
-                st.plotly_chart(
-                    fig,
-                    use_container_width=True
-                )
+                st.plotly_chart(fig, use_container_width=True)
 
             else:
-
                 st.warning(
                     "At least two numerical columns are required."
                 )
@@ -722,9 +770,7 @@ elif selected_step == "Data Cleaning":
 
     if st.session_state.df is None:
 
-        st.warning(
-            "Please upload a dataset first."
-        )
+        st.warning("Please upload a dataset first.")
 
     else:
 
@@ -737,10 +783,7 @@ elif selected_step == "Data Cleaning":
             "Missing Values": df.isnull().sum().values
         })
 
-        st.dataframe(
-            missing_df,
-            use_container_width=True
-        )
+        st.dataframe(missing_df, use_container_width=True)
 
         st.metric(
             "Total Missing Values",
@@ -776,25 +819,19 @@ elif selected_step == "Data Cleaning":
                 if numeric_method == "Drop Rows":
 
                     if numeric_cols:
-
-                        df = df.dropna(
-                            subset=numeric_cols
-                        )
+                        df = df.dropna(subset=numeric_cols)
 
                 else:
 
                     for col in numeric_cols:
 
                         if numeric_method == "Mean":
-
                             fill_value = df[col].mean()
 
                         elif numeric_method == "Median":
-
                             fill_value = df[col].median()
 
                         else:
-
                             mode = df[col].mode()
 
                             fill_value = (
@@ -803,17 +840,12 @@ elif selected_step == "Data Cleaning":
                                 else np.nan
                             )
 
-                        df[col] = df[col].fillna(
-                            fill_value
-                        )
+                        df[col] = df[col].fillna(fill_value)
 
                 if categorical_method == "Drop Rows":
 
                     if categorical_cols:
-
-                        df = df.dropna(
-                            subset=categorical_cols
-                        )
+                        df = df.dropna(subset=categorical_cols)
 
                 else:
 
@@ -822,26 +854,18 @@ elif selected_step == "Data Cleaning":
                         mode = df[col].mode()
 
                         if not mode.empty:
-
-                            df[col] = df[col].fillna(
-                                mode.iloc[0]
-                            )
+                            df[col] = df[col].fillna(mode.iloc[0])
 
                 st.session_state.df = df.copy()
 
                 reset_dataset_workflow()
 
-                st.success(
-                    "Missing values handled successfully!"
-                )
+                st.success("Missing values handled successfully!")
 
                 st.rerun()
 
             except Exception as e:
-
-                st.error(
-                    f"Data cleaning failed: {e}"
-                )
+                st.error(f"Data cleaning failed: {e}")
 
         st.divider()
 
@@ -849,10 +873,7 @@ elif selected_step == "Data Cleaning":
 
         duplicates = df.duplicated().sum()
 
-        st.metric(
-            "Duplicate Rows",
-            int(duplicates)
-        )
+        st.metric("Duplicate Rows", int(duplicates))
 
         if st.button("Remove Duplicates"):
 
@@ -862,9 +883,7 @@ elif selected_step == "Data Cleaning":
 
             reset_dataset_workflow()
 
-            st.success(
-                "Duplicates removed successfully!"
-            )
+            st.success("Duplicates removed successfully!")
 
             st.rerun()
 
@@ -872,22 +891,12 @@ elif selected_step == "Data Cleaning":
 
         st.subheader("Cleaned Dataset Preview")
 
-        st.dataframe(
-            df.head(10),
-            use_container_width=True
-        )
+        st.dataframe(df.head(10), use_container_width=True)
 
         col1, col2 = st.columns(2)
 
-        col1.metric(
-            "Remaining Rows",
-            df.shape[0]
-        )
-
-        col2.metric(
-            "Remaining Columns",
-            df.shape[1]
-        )
+        col1.metric("Remaining Rows", df.shape[0])
+        col2.metric("Remaining Columns", df.shape[1])
 
         st.download_button(
             "Download Cleaned Dataset",
@@ -905,9 +914,7 @@ elif selected_step == "Preprocessing":
 
     if st.session_state.df is None:
 
-        st.warning(
-            "Please upload a dataset first."
-        )
+        st.warning("Please upload a dataset first.")
 
     else:
 
@@ -927,15 +934,8 @@ elif selected_step == "Preprocessing":
             exclude=np.number
         ).columns.tolist()
 
-        st.write(
-            "Numerical Columns:",
-            numeric_cols
-        )
-
-        st.write(
-            "Categorical Columns:",
-            categorical_cols
-        )
+        st.write("Numerical Columns:", numeric_cols)
+        st.write("Categorical Columns:", categorical_cols)
 
         scaling_options = [
             "StandardScaler",
@@ -974,12 +974,9 @@ elif selected_step == "Preprocessing":
         if st.button("Save Preprocessing Settings"):
 
             st.session_state.scaling = scaling
-
             st.session_state.encoding = encoding
 
-            st.success(
-                "Preprocessing settings saved!"
-            )
+            st.success("Preprocessing settings saved!")
 
 
 # =====================================================
@@ -990,9 +987,7 @@ elif selected_step == "Train-Test Split":
 
     if st.session_state.df is None:
 
-        st.warning(
-            "Please upload a dataset first."
-        )
+        st.warning("Please upload a dataset first.")
 
     else:
 
@@ -1023,17 +1018,8 @@ elif selected_step == "Train-Test Split":
             ["Classification", "Regression"]
         )
 
-        st.write(
-            "Training Data:",
-            100 - test_size,
-            "%"
-        )
-
-        st.write(
-            "Testing Data:",
-            test_size,
-            "%"
-        )
+        st.write("Training Data:", 100 - test_size, "%")
+        st.write("Testing Data:", test_size, "%")
 
         if st.button("Prepare Train-Test Split"):
 
@@ -1060,19 +1046,13 @@ elif selected_step == "Train-Test Split":
 
             else:
 
-                id_columns = get_identifier_columns(
-                    df,
-                    target
-                )
+                id_columns = get_identifier_columns(df, target)
 
-                X = df.drop(
-                    columns=[target] + id_columns
-                )
+                X = df.drop(columns=[target] + id_columns)
 
                 y = df[target]
 
                 if id_columns:
-
                     st.info(
                         f"Excluded identifier columns: {id_columns}"
                     )
@@ -1090,7 +1070,6 @@ elif selected_step == "Train-Test Split":
                     if task == "Classification":
 
                         if y.value_counts().min() >= 2:
-
                             stratify = y
 
                     try:
@@ -1105,30 +1084,19 @@ elif selected_step == "Train-Test Split":
 
                         st.session_state.X_train = X_train
                         st.session_state.X_test = X_test
-
                         st.session_state.y_train = y_train
                         st.session_state.y_test = y_test
-
                         st.session_state.target = target
                         st.session_state.task = task
 
                         reset_model_results()
 
-                        st.success(
-                            "Train-Test Split completed!"
-                        )
+                        st.success("Train-Test Split completed!")
 
                         col1, col2 = st.columns(2)
 
-                        col1.metric(
-                            "Training Rows",
-                            X_train.shape[0]
-                        )
-
-                        col2.metric(
-                            "Testing Rows",
-                            X_test.shape[0]
-                        )
+                        col1.metric("Training Rows", X_train.shape[0])
+                        col2.metric("Testing Rows", X_test.shape[0])
 
                         st.write(
                             "Features used for training:",
@@ -1136,10 +1104,7 @@ elif selected_step == "Train-Test Split":
                         )
 
                     except Exception as e:
-
-                        st.error(
-                            f"Split failed: {e}"
-                        )
+                        st.error(f"Split failed: {e}")
 
 
 # =====================================================
@@ -1150,16 +1115,12 @@ elif selected_step == "Model Selection":
 
     if st.session_state.X_train is None:
 
-        st.warning(
-            "Complete Train-Test Split first."
-        )
+        st.warning("Complete Train-Test Split first.")
 
     else:
 
         task = st.session_state.task
-
         X_train = st.session_state.X_train
-
         y_train = st.session_state.y_train
 
         models = get_models(task)
@@ -1173,10 +1134,7 @@ elif selected_step == "Model Selection":
 
         if st.button("Compare All Models"):
 
-            cv = get_cv_value(
-                task,
-                y_train
-            )
+            cv = get_cv_value(task, y_train)
 
             if cv < 2:
 
@@ -1200,9 +1158,7 @@ elif selected_step == "Model Selection":
 
                     with st.spinner("Comparing models..."):
 
-                        for index, (name, model) in enumerate(
-                            models.items()
-                        ):
+                        for index, (name, model) in enumerate(models.items()):
 
                             pipeline = build_model_pipeline(
                                 model,
@@ -1219,27 +1175,16 @@ elif selected_step == "Model Selection":
                             )
 
                             comparison_data.append({
-
                                 "Model": name,
-
-                                "Average CV Score": round(
-                                    scores.mean(),
-                                    4
-                                ),
-
-                                "Standard Deviation": round(
-                                    scores.std(),
-                                    4
-                                )
+                                "Average CV Score": round(scores.mean(), 4),
+                                "Standard Deviation": round(scores.std(), 4)
                             })
 
                             progress.progress(
                                 (index + 1) / len(models)
                             )
 
-                    comparison_df = pd.DataFrame(
-                        comparison_data
-                    )
+                    comparison_df = pd.DataFrame(comparison_data)
 
                     comparison_df = comparison_df.sort_values(
                         by="Average CV Score",
@@ -1248,15 +1193,10 @@ elif selected_step == "Model Selection":
 
                     st.session_state.comparison_results = comparison_df
 
-                    st.success(
-                        "Model comparison completed!"
-                    )
+                    st.success("Model comparison completed!")
 
                 except Exception as e:
-
-                    st.error(
-                        f"Model comparison failed: {e}"
-                    )
+                    st.error(f"Model comparison failed: {e}")
 
         if st.session_state.comparison_results is not None:
 
@@ -1270,7 +1210,6 @@ elif selected_step == "Model Selection":
             )
 
             best_model_name = comparison_df.iloc[0]["Model"]
-
             best_score = comparison_df.iloc[0]["Average CV Score"]
 
             st.success(
@@ -1292,10 +1231,7 @@ elif selected_step == "Model Selection":
             )
 
             if task == "Classification":
-
-                fig.update_yaxes(
-                    range=[0, 1.05]
-                )
+                fig.update_yaxes(range=[0, 1.05])
 
             fig.update_traces(
                 texttemplate="%{text:.4f}",
@@ -1306,13 +1242,12 @@ elif selected_step == "Model Selection":
             fig.update_layout(
                 xaxis_title="Machine Learning Model",
                 yaxis_title="Average Cross-Validation Score",
-                showlegend=False
+                showlegend=False,
+                font=dict(color="#263449"),
+                title_font_color="#17365D"
             )
 
-            st.plotly_chart(
-                fig,
-                use_container_width=True
-            )
+            st.plotly_chart(fig, use_container_width=True)
 
         st.divider()
 
@@ -1328,7 +1263,6 @@ elif selected_step == "Model Selection":
             try:
 
                 X_test = st.session_state.X_test
-
                 y_test = st.session_state.y_test
 
                 pipeline = build_model_pipeline(
@@ -1338,35 +1272,21 @@ elif selected_step == "Model Selection":
 
                 with st.spinner("Training model..."):
 
-                    pipeline.fit(
-                        X_train,
-                        y_train
-                    )
+                    pipeline.fit(X_train, y_train)
 
-                    predictions = pipeline.predict(
-                        X_test
-                    )
+                    predictions = pipeline.predict(X_test)
 
                 st.session_state.model = pipeline
-
                 st.session_state.predictions = predictions
-
                 st.session_state.model_name = selected_model
-
                 st.session_state.metrics = None
-
                 st.session_state.best_params = None
 
-                st.success(
-                    "Model trained successfully!"
-                )
+                st.success("Model trained successfully!")
 
                 if task == "Classification":
 
-                    accuracy = accuracy_score(
-                        y_test,
-                        predictions
-                    )
+                    accuracy = accuracy_score(y_test, predictions)
 
                     st.metric(
                         "Model Accuracy",
@@ -1375,10 +1295,7 @@ elif selected_step == "Model Selection":
 
                 else:
 
-                    mae = mean_absolute_error(
-                        y_test,
-                        predictions
-                    )
+                    mae = mean_absolute_error(y_test, predictions)
 
                     st.metric(
                         "Mean Absolute Error",
@@ -1386,10 +1303,7 @@ elif selected_step == "Model Selection":
                     )
 
             except Exception as e:
-
-                st.error(
-                    f"Model training failed: {e}"
-                )
+                st.error(f"Model training failed: {e}")
 
 
 # =====================================================
@@ -1400,9 +1314,7 @@ elif selected_step == "Optimization":
 
     if st.session_state.model is None:
 
-        st.warning(
-            "Train a model first in Model Selection."
-        )
+        st.warning("Train a model first in Model Selection.")
 
     else:
 
@@ -1413,7 +1325,6 @@ elif selected_step == "Optimization":
         )
 
         model_name = st.session_state.model_name
-
         task = st.session_state.task
 
         param_grid = {}
@@ -1431,26 +1342,14 @@ elif selected_step == "Optimization":
         elif model_name == "Decision Tree":
 
             param_grid = {
-                "model__max_depth": [
-                    None,
-                    3,
-                    5,
-                    10
-                ]
+                "model__max_depth": [None, 3, 5, 10]
             }
 
         elif model_name == "Random Forest":
 
             param_grid = {
-                "model__n_estimators": [
-                    50,
-                    100
-                ],
-                "model__max_depth": [
-                    None,
-                    5,
-                    10
-                ]
+                "model__n_estimators": [50, 100],
+                "model__max_depth": [None, 5, 10]
             }
 
         elif model_name == "K-Nearest Neighbors":
@@ -1462,26 +1361,15 @@ elif selected_step == "Optimization":
 
             param_grid = {
                 "model__n_neighbors": list(
-                    range(
-                        1,
-                        max_neighbors + 1,
-                        2
-                    )
+                    range(1, max_neighbors + 1, 2)
                 )
             }
 
         elif model_name == "Support Vector Machine":
 
             param_grid = {
-                "model__C": [
-                    0.1,
-                    1,
-                    10
-                ],
-                "model__kernel": [
-                    "linear",
-                    "rbf"
-                ]
+                "model__C": [0.1, 1, 10],
+                "model__kernel": ["linear", "rbf"]
             }
 
         if task == "Classification":
@@ -1490,20 +1378,12 @@ elif selected_step == "Optimization":
                 st.session_state.y_train.value_counts().min()
             )
 
-            cv = min(
-                5,
-                min_class_count
-            )
-
+            cv = min(5, min_class_count)
             scoring = "accuracy"
 
         else:
 
-            cv = min(
-                5,
-                len(st.session_state.y_train)
-            )
-
+            cv = min(5, len(st.session_state.y_train))
             scoring = "r2"
 
         if st.button("Start GridSearchCV Optimization"):
@@ -1524,9 +1404,7 @@ elif selected_step == "Optimization":
 
                 try:
 
-                    with st.spinner(
-                        "Optimizing model parameters..."
-                    ):
+                    with st.spinner("Optimizing model parameters..."):
 
                         grid = GridSearchCV(
                             st.session_state.model,
@@ -1550,18 +1428,12 @@ elif selected_step == "Optimization":
                     )
 
                     st.session_state.best_params = grid.best_params_
-
                     st.session_state.metrics = None
 
-                    st.success(
-                        "Optimization completed!"
-                    )
+                    st.success("Optimization completed!")
 
                     st.subheader("Best Parameters")
-
-                    st.json(
-                        grid.best_params_
-                    )
+                    st.json(grid.best_params_)
 
                     st.metric(
                         "Best Cross Validation Score",
@@ -1569,10 +1441,7 @@ elif selected_step == "Optimization":
                     )
 
                 except Exception as e:
-
-                    st.error(
-                        f"Optimization failed: {e}"
-                    )
+                    st.error(f"Optimization failed: {e}")
 
 
 # =====================================================
@@ -1583,18 +1452,14 @@ elif selected_step == "Results":
 
     if st.session_state.model is None:
 
-        st.warning(
-            "Train a model first to see results."
-        )
+        st.warning("Train a model first to see results.")
 
     else:
 
         st.subheader("Model Evaluation Results")
 
         y_test = st.session_state.y_test
-
         predictions = st.session_state.predictions
-
         task = st.session_state.task
 
         st.write(
@@ -1602,14 +1467,9 @@ elif selected_step == "Results":
             st.session_state.model_name
         )
 
-        # Classification results
-
         if task == "Classification":
 
-            accuracy = accuracy_score(
-                y_test,
-                predictions
-            )
+            accuracy = accuracy_score(y_test, predictions)
 
             precision = precision_score(
                 y_test,
@@ -1634,32 +1494,14 @@ elif selected_step == "Results":
 
             col1, col2, col3, col4 = st.columns(4)
 
-            col1.metric(
-                "Accuracy",
-                f"{accuracy * 100:.2f}%"
-            )
-
-            col2.metric(
-                "Precision",
-                round(precision, 4)
-            )
-
-            col3.metric(
-                "Recall",
-                round(recall, 4)
-            )
-
-            col4.metric(
-                "F1 Score",
-                round(f1, 4)
-            )
+            col1.metric("Accuracy", f"{accuracy * 100:.2f}%")
+            col2.metric("Precision", round(precision, 4))
+            col3.metric("Recall", round(recall, 4))
+            col4.metric("F1 Score", round(f1, 4))
 
             st.subheader("Confusion Matrix")
 
-            cm = confusion_matrix(
-                y_test,
-                predictions
-            )
+            cm = confusion_matrix(y_test, predictions)
 
             fig = px.imshow(
                 cm,
@@ -1668,10 +1510,7 @@ elif selected_step == "Results":
                 title="Confusion Matrix"
             )
 
-            st.plotly_chart(
-                fig,
-                use_container_width=True
-            )
+            st.plotly_chart(fig, use_container_width=True)
 
             st.subheader("Classification Report")
 
@@ -1687,48 +1526,22 @@ elif selected_step == "Results":
                 use_container_width=True
             )
 
-        # Regression results
-
         else:
 
-            mae = mean_absolute_error(
-                y_test,
-                predictions
-            )
+            mae = mean_absolute_error(y_test, predictions)
 
-            mse = mean_squared_error(
-                y_test,
-                predictions
-            )
+            mse = mean_squared_error(y_test, predictions)
 
             rmse = np.sqrt(mse)
 
-            r2 = r2_score(
-                y_test,
-                predictions
-            )
+            r2 = r2_score(y_test, predictions)
 
             col1, col2, col3, col4 = st.columns(4)
 
-            col1.metric(
-                "MAE",
-                round(mae, 4)
-            )
-
-            col2.metric(
-                "MSE",
-                round(mse, 4)
-            )
-
-            col3.metric(
-                "RMSE",
-                round(rmse, 4)
-            )
-
-            col4.metric(
-                "R2 Score",
-                round(r2, 4)
-            )
+            col1.metric("MAE", round(mae, 4))
+            col2.metric("MSE", round(mse, 4))
+            col3.metric("RMSE", round(rmse, 4))
+            col4.metric("R2 Score", round(r2, 4))
 
             results_df = pd.DataFrame({
                 "Actual": y_test.values,
@@ -1745,12 +1558,12 @@ elif selected_step == "Results":
                 template="plotly_white"
             )
 
-            st.plotly_chart(
-                fig,
-                use_container_width=True
+            fig.update_layout(
+                font=dict(color="#263449"),
+                title_font_color="#17365D"
             )
 
-        # Prediction results
+            st.plotly_chart(fig, use_container_width=True)
 
         results_df = pd.DataFrame({
             "Actual": y_test.values,
@@ -1771,14 +1584,9 @@ elif selected_step == "Results":
             "text/csv"
         )
 
-        # Download trained model
-
         model_buffer = io.BytesIO()
 
-        joblib.dump(
-            st.session_state.model,
-            model_buffer
-        )
+        joblib.dump(st.session_state.model, model_buffer)
 
         model_buffer.seek(0)
 
@@ -1793,13 +1601,11 @@ elif selected_step == "Results":
 
             st.subheader("Optimized Parameters")
 
-            st.json(
-                st.session_state.best_params
-            )
+            st.json(st.session_state.best_params)
 
 
 # =====================================================
-# 15. BUSINESS INSIGHTS AND RECOMMENDATIONS
+# 15. BUSINESS INSIGHTS
 # =====================================================
 
 elif selected_step == "Business Insights":
@@ -1827,9 +1633,7 @@ elif selected_step == "Business Insights":
             "of the dataset and its real-world purpose."
         )
 
-        # ---------------------------------------------
-        # A. DATASET OVERVIEW
-        # ---------------------------------------------
+        # DATASET OVERVIEW
 
         st.divider()
 
@@ -1837,29 +1641,12 @@ elif selected_step == "Business Insights":
 
         col1, col2, col3, col4 = st.columns(4)
 
-        col1.metric(
-            "Total Records",
-            len(df)
-        )
+        col1.metric("Total Records", len(df))
+        col2.metric("Total Features", df.shape[1])
+        col3.metric("Missing Values", int(df.isnull().sum().sum()))
+        col4.metric("Duplicate Rows", int(df.duplicated().sum()))
 
-        col2.metric(
-            "Total Features",
-            df.shape[1]
-        )
-
-        col3.metric(
-            "Missing Values",
-            int(df.isnull().sum().sum())
-        )
-
-        col4.metric(
-            "Duplicate Rows",
-            int(df.duplicated().sum())
-        )
-
-        # ---------------------------------------------
-        # B. DATA QUALITY INSIGHTS
-        # ---------------------------------------------
+        # DATA QUALITY
 
         st.divider()
 
@@ -1885,8 +1672,8 @@ elif selected_step == "Business Insights":
             )
 
             st.write(
-                "**Recommendation:** Review the missing values "
-                "and apply suitable imputation or removal methods."
+                "**Recommendation:** Review missing values and apply "
+                "suitable imputation or removal methods."
             )
 
         else:
@@ -1895,9 +1682,7 @@ elif selected_step == "Business Insights":
                 "No missing values were found in the current dataset."
             )
 
-        duplicate_count = int(
-            df.duplicated().sum()
-        )
+        duplicate_count = int(df.duplicated().sum())
 
         if duplicate_count > 0:
 
@@ -1906,27 +1691,21 @@ elif selected_step == "Business Insights":
             )
 
             st.write(
-                "**Recommendation:** Review duplicate records "
-                "before performing analysis or model training."
+                "**Recommendation:** Review duplicate records before "
+                "performing analysis or model training."
             )
 
         else:
 
-            st.success(
-                "No duplicate records were found."
-            )
+            st.success("No duplicate records were found.")
 
-        # ---------------------------------------------
-        # C. NUMERICAL DATA INSIGHTS
-        # ---------------------------------------------
+        # NUMERICAL INSIGHTS
 
         st.divider()
 
         st.subheader("3. Numerical Data Insights")
 
-        numeric_df = df.select_dtypes(
-            include=np.number
-        )
+        numeric_df = df.select_dtypes(include=np.number)
 
         if not numeric_df.empty:
 
@@ -1939,17 +1718,13 @@ elif selected_step == "Business Insights":
 
             variability = numeric_df.std(
                 numeric_only=True
-            ).sort_values(
-                ascending=False
-            )
+            ).sort_values(ascending=False)
 
             if not variability.empty:
 
                 st.write(
-                    f"**Highest variability:** "
-                    f"{variability.index[0]} "
-                    f"(standard deviation: "
-                    f"{variability.iloc[0]:.3f})"
+                    f"**Highest variability:** {variability.index[0]} "
+                    f"(standard deviation: {variability.iloc[0]:.3f})"
                 )
 
                 st.write(
@@ -1964,15 +1739,16 @@ elif selected_step == "Business Insights":
                 "No numerical columns are available for numerical analysis."
             )
 
-        # ---------------------------------------------
-        # D. TARGET DISTRIBUTION
-        # ---------------------------------------------
+        # TARGET DISTRIBUTION
 
         st.divider()
 
         st.subheader("4. Target Distribution Insights")
 
-        if st.session_state.target in df.columns:
+        if (
+            st.session_state.target is not None
+            and st.session_state.target in df.columns
+        ):
 
             target_column = st.session_state.target
 
@@ -1984,9 +1760,7 @@ elif selected_step == "Business Insights":
                 key="insight_target"
             )
 
-        target_counts = df[target_column].value_counts(
-            dropna=False
-        )
+        target_counts = df[target_column].value_counts(dropna=False)
 
         if (
             not pd.api.types.is_numeric_dtype(df[target_column])
@@ -1995,10 +1769,7 @@ elif selected_step == "Business Insights":
 
             distribution_df = target_counts.reset_index()
 
-            distribution_df.columns = [
-                "Category",
-                "Count"
-            ]
+            distribution_df.columns = ["Category", "Count"]
 
             fig = px.bar(
                 distribution_df,
@@ -2009,10 +1780,12 @@ elif selected_step == "Business Insights":
                 template="plotly_white"
             )
 
-            st.plotly_chart(
-                fig,
-                use_container_width=True
+            fig.update_layout(
+                font=dict(color="#263449"),
+                title_font_color="#17365D"
             )
+
+            st.plotly_chart(fig, use_container_width=True)
 
             if len(target_counts) > 0:
 
@@ -2023,13 +1796,11 @@ elif selected_step == "Business Insights":
                 ) * 100
 
                 st.write(
-                    f"**Most frequent category:** "
-                    f"{largest_category}"
+                    f"**Most frequent category:** {largest_category}"
                 )
 
                 st.write(
-                    f"**Percentage of records:** "
-                    f"{largest_percentage:.2f}%"
+                    f"**Percentage of records:** {largest_percentage:.2f}%"
                 )
 
                 if largest_percentage >= 70:
@@ -2049,18 +1820,14 @@ elif selected_step == "Business Insights":
 
         else:
 
-            st.write(
-                df[target_column].describe()
-            )
+            st.write(df[target_column].describe())
 
             st.write(
                 "**Recommendation:** Examine the target's distribution "
                 "and unusual values before using regression models."
             )
 
-        # ---------------------------------------------
-        # E. FEATURE RELATIONSHIPS
-        # ---------------------------------------------
+        # FEATURE RELATIONSHIPS
 
         st.divider()
 
@@ -2127,10 +1894,7 @@ elif selected_step == "Business Insights":
                 title="Feature Correlation Heatmap"
             )
 
-            st.plotly_chart(
-                fig,
-                use_container_width=True
-            )
+            st.plotly_chart(fig, use_container_width=True)
 
         else:
 
@@ -2139,9 +1903,7 @@ elif selected_step == "Business Insights":
                 "to calculate correlations."
             )
 
-        # ---------------------------------------------
-        # F. MACHINE LEARNING MODEL INSIGHTS
-        # ---------------------------------------------
+        # MODEL INSIGHTS
 
         st.divider()
 
@@ -2153,11 +1915,8 @@ elif selected_step == "Business Insights":
         ):
 
             model = st.session_state.model
-
             y_test = st.session_state.y_test
-
             predictions = st.session_state.predictions
-
             task = st.session_state.task
 
             st.write(
@@ -2167,10 +1926,7 @@ elif selected_step == "Business Insights":
 
             if task == "Classification":
 
-                accuracy = accuracy_score(
-                    y_test,
-                    predictions
-                )
+                accuracy = accuracy_score(y_test, predictions)
 
                 precision = precision_score(
                     y_test,
@@ -2195,25 +1951,10 @@ elif selected_step == "Business Insights":
 
                 col1, col2, col3, col4 = st.columns(4)
 
-                col1.metric(
-                    "Accuracy",
-                    f"{accuracy * 100:.2f}%"
-                )
-
-                col2.metric(
-                    "Precision",
-                    round(precision, 4)
-                )
-
-                col3.metric(
-                    "Recall",
-                    round(recall, 4)
-                )
-
-                col4.metric(
-                    "F1 Score",
-                    round(f1, 4)
-                )
+                col1.metric("Accuracy", f"{accuracy * 100:.2f}%")
+                col2.metric("Precision", round(precision, 4))
+                col3.metric("Recall", round(recall, 4))
+                col4.metric("F1 Score", round(f1, 4))
 
                 if accuracy >= 0.90:
 
@@ -2238,39 +1979,19 @@ elif selected_step == "Business Insights":
 
             else:
 
-                mae = mean_absolute_error(
-                    y_test,
-                    predictions
-                )
+                mae = mean_absolute_error(y_test, predictions)
 
                 rmse = np.sqrt(
-                    mean_squared_error(
-                        y_test,
-                        predictions
-                    )
+                    mean_squared_error(y_test, predictions)
                 )
 
-                r2 = r2_score(
-                    y_test,
-                    predictions
-                )
+                r2 = r2_score(y_test, predictions)
 
                 col1, col2, col3 = st.columns(3)
 
-                col1.metric(
-                    "MAE",
-                    round(mae, 4)
-                )
-
-                col2.metric(
-                    "RMSE",
-                    round(rmse, 4)
-                )
-
-                col3.metric(
-                    "R2 Score",
-                    round(r2, 4)
-                )
+                col1.metric("MAE", round(mae, 4))
+                col2.metric("RMSE", round(rmse, 4))
+                col3.metric("R2 Score", round(r2, 4))
 
                 if r2 >= 0.80:
 
@@ -2292,9 +2013,7 @@ elif selected_step == "Business Insights":
                         "Review the features and model configuration."
                     )
 
-            # -----------------------------------------
             # FEATURE IMPORTANCE
-            # -----------------------------------------
 
             st.subheader("Feature Importance Analysis")
 
@@ -2338,10 +2057,12 @@ elif selected_step == "Business Insights":
                     template="plotly_white"
                 )
 
-                st.plotly_chart(
-                    fig,
-                    use_container_width=True
+                fig.update_layout(
+                    font=dict(color="#263449"),
+                    title_font_color="#17365D"
                 )
+
+                st.plotly_chart(fig, use_container_width=True)
 
                 if not importance_df.empty:
 
@@ -2371,9 +2092,7 @@ elif selected_step == "Business Insights":
                 "and feature importance insights here."
             )
 
-        # ---------------------------------------------
-        # G. FINAL RECOMMENDATIONS
-        # ---------------------------------------------
+        # FINAL RECOMMENDATIONS
 
         st.divider()
 
@@ -2429,9 +2148,7 @@ elif selected_step == "Business Insights":
             start=1
         ):
 
-            st.write(
-                f"**{index}.** {recommendation}"
-            )
+            st.write(f"**{index}.** {recommendation}")
 
         st.divider()
 
@@ -2439,9 +2156,7 @@ elif selected_step == "Business Insights":
             "Business Insights Report Generated Successfully!"
         )
 
-        # ---------------------------------------------
-        # DOWNLOAD INSIGHTS REPORT
-        # ---------------------------------------------
+        # DOWNLOAD REPORT
 
         report_text = []
 
@@ -2455,13 +2170,9 @@ elif selected_step == "Business Insights":
             f"Dataset Source: {st.session_state.dataset_source}"
         )
 
-        report_text.append(
-            f"Total Records: {len(df)}"
-        )
+        report_text.append(f"Total Records: {len(df)}")
 
-        report_text.append(
-            f"Total Columns: {df.shape[1]}"
-        )
+        report_text.append(f"Total Columns: {df.shape[1]}")
 
         report_text.append(
             f"Missing Values: {int(df.isnull().sum().sum())}"
@@ -2488,7 +2199,6 @@ elif selected_step == "Business Insights":
         if st.session_state.model is not None:
 
             report_text.append("")
-
             report_text.append("MODEL INFORMATION")
 
             report_text.append(
@@ -2501,39 +2211,18 @@ elif selected_step == "Business Insights":
 
             if st.session_state.task == "Classification":
 
-                report_text.append(
-                    f"Accuracy: {accuracy:.4f}"
-                )
-
-                report_text.append(
-                    f"Precision: {precision:.4f}"
-                )
-
-                report_text.append(
-                    f"Recall: {recall:.4f}"
-                )
-
-                report_text.append(
-                    f"F1 Score: {f1:.4f}"
-                )
+                report_text.append(f"Accuracy: {accuracy:.4f}")
+                report_text.append(f"Precision: {precision:.4f}")
+                report_text.append(f"Recall: {recall:.4f}")
+                report_text.append(f"F1 Score: {f1:.4f}")
 
             else:
 
-                report_text.append(
-                    f"MAE: {mae:.4f}"
-                )
+                report_text.append(f"MAE: {mae:.4f}")
+                report_text.append(f"RMSE: {rmse:.4f}")
+                report_text.append(f"R2 Score: {r2:.4f}")
 
-                report_text.append(
-                    f"RMSE: {rmse:.4f}"
-                )
-
-                report_text.append(
-                    f"R2 Score: {r2:.4f}"
-                )
-
-        report_content = "\n".join(
-            report_text
-        )
+        report_content = "\n".join(report_text)
 
         st.download_button(
             "📥 Download Business Insights Report",
