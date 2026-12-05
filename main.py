@@ -1,10 +1,12 @@
-
 import streamlit as st
 import pandas as pd
 import numpy as np
 import plotly.express as px
+import plotly.graph_objects as go
+import plotly.io as pio
 import joblib
 import io
+import json
 import hashlib
 
 from sklearn.datasets import load_iris
@@ -60,464 +62,518 @@ st.set_page_config(
 
 
 # =====================================================
-# 2. CUSTOM CSS - PROFESSIONAL DARK THEME
+# 2. THEME: PLOTLY TEMPLATE (DARK, HIGH CONTRAST)
+# =====================================================
+
+TEXT_COLOR = "#E6EAF2"
+MUTED_COLOR = "#AEB8CC"
+GRID_COLOR = "#232A3A"
+ACCENT = "#5B8CFF"
+PANEL = "#0D111A"
+
+pio.templates["autopilot"] = go.layout.Template(
+    pio.templates["plotly_dark"]
+)
+
+pio.templates["autopilot"].layout.update(
+    paper_bgcolor="rgba(0,0,0,0)",
+    plot_bgcolor=PANEL,
+    font=dict(
+        family="Inter, Segoe UI, sans-serif",
+        color=TEXT_COLOR,
+        size=13
+    ),
+    title=dict(font=dict(color="#FFFFFF", size=18)),
+    colorway=[
+        "#5B8CFF",
+        "#22D3A5",
+        "#F5B544",
+        "#FF6B8A",
+        "#A78BFA",
+        "#38BDF8"
+    ],
+    xaxis=dict(
+        gridcolor=GRID_COLOR,
+        zerolinecolor=GRID_COLOR,
+        linecolor="#2F3850",
+        tickfont=dict(color=TEXT_COLOR),
+        title=dict(font=dict(color=MUTED_COLOR))
+    ),
+    yaxis=dict(
+        gridcolor=GRID_COLOR,
+        zerolinecolor=GRID_COLOR,
+        linecolor="#2F3850",
+        tickfont=dict(color=TEXT_COLOR),
+        title=dict(font=dict(color=MUTED_COLOR))
+    ),
+    legend=dict(font=dict(color=TEXT_COLOR)),
+    coloraxis=dict(colorbar=dict(tickfont=dict(color=TEXT_COLOR)))
+)
+
+pio.templates.default = "autopilot"
+
+PLOT_TEMPLATE = "autopilot"
+
+# Colour scale used for heatmaps that need to look good on dark
+HEATMAP_SEQUENTIAL = [
+    [0.0, "#101827"],
+    [0.5, "#2B4FA8"],
+    [1.0, "#8FB0FF"]
+]
+
+
+def show_chart(fig):
+
+    # theme=None stops Streamlit from overriding our dark template
+    st.plotly_chart(
+        fig,
+        use_container_width=True,
+        theme=None
+    )
+
+
+# =====================================================
+# 3. CUSTOM CSS (DARK PROFESSIONAL THEME)
 # =====================================================
 
 st.markdown("""
 <style>
 
-/* =========================================
-   MAIN APPLICATION BACKGROUND
-========================================= */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+    --bg: #05070D;
+    --panel: #0D111A;
+    --panel-2: #121826;
+    --border: #232A3A;
+    --border-strong: #2F3850;
+    --text: #E6EAF2;
+    --text-strong: #FFFFFF;
+    --muted: #AEB8CC;
+    --accent: #5B8CFF;
+    --accent-hover: #7AA2FF;
+}
+
+/* ---------- Base ---------- */
+
+html, body, .stApp {
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+}
 
 .stApp {
-    background: #080B12 !important;
-    color: #E8EDF7 !important;
-    color-scheme: dark;
+    background:
+        radial-gradient(1100px 600px at 90% 105%, rgba(45, 80, 190, 0.28), transparent 60%),
+        radial-gradient(900px 500px at 0% -10%, rgba(45, 80, 190, 0.14), transparent 60%),
+        radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.045) 1px, transparent 0) 0 0 / 28px 28px,
+        var(--bg);
+    color: var(--text);
 }
 
-/* Main content area */
-
-[data-testid="stAppViewContainer"] {
-    background: #080B12 !important;
-}
-
-[data-testid="stMain"] {
-    background: #080B12 !important;
-}
-
-[data-testid="stMainBlockContainer"] {
-    background: transparent !important;
-    padding-top: 2rem;
-    padding-bottom: 3rem;
-}
-
-/* =========================================
-   ALL MAIN TEXT
-========================================= */
-
-.stApp,
-.stApp p,
-.stApp span,
-.stApp label,
-.stApp li,
-.stApp div,
-.stApp small {
-    color: #E8EDF7;
-}
-
-/* Headings */
-
-.stApp h1,
-.stApp h2,
-.stApp h3,
-.stApp h4,
-.stApp h5,
-.stApp h6 {
-    color: #F1F5FF !important;
-    font-weight: 650 !important;
-}
-
-/* Markdown text */
-
-.stMarkdown p,
-.stMarkdown li,
-.stMarkdown strong,
-.stMarkdown em {
-    color: #DCE5F3 !important;
-}
-
-/* Main title */
-
-.main-title {
-    color: #F1F5FF !important;
-    font-size: 38px !important;
-    font-weight: 750 !important;
-    letter-spacing: -0.5px;
-    margin-bottom: 5px;
-}
-
-/* Captions */
-
-[data-testid="stCaptionContainer"],
-[data-testid="stCaptionContainer"] p {
-    color: #AAB7CC !important;
-}
-
-/* =========================================
-   SIDEBAR
-========================================= */
-
-[data-testid="stSidebar"] {
-    background: #101522 !important;
-    border-right: 1px solid #263247;
-}
-
-[data-testid="stSidebar"] > div {
-    background: #101522 !important;
-}
-
-/* Sidebar text */
-
-[data-testid="stSidebar"] h1,
-[data-testid="stSidebar"] h2,
-[data-testid="stSidebar"] h3,
-[data-testid="stSidebar"] h4,
-[data-testid="stSidebar"] p,
-[data-testid="stSidebar"] label,
-[data-testid="stSidebar"] span,
-[data-testid="stSidebar"] li {
-    color: #E8EDF7 !important;
-}
-
-/* Sidebar radio buttons */
-
-[data-testid="stSidebar"] [role="radiogroup"] label {
-    color: #DCE5F3 !important;
+[data-testid="stHeader"] {
     background: transparent;
 }
 
-/* Sidebar selected radio */
-
-[data-testid="stSidebar"] [role="radiogroup"] label:hover {
-    background: #202C42 !important;
-    border-radius: 8px;
+[data-testid="stHeader"] * {
+    color: var(--text) !important;
 }
 
-/* Sidebar information messages */
+.block-container {
+    padding-top: 2.5rem;
+    padding-bottom: 3rem;
+    max-width: 1280px;
+}
+
+/* ---------- Typography ---------- */
+
+h1, h2, h3, h4, h5, h6,
+[data-testid="stHeading"] *,
+[data-testid="stMarkdownContainer"] h1,
+[data-testid="stMarkdownContainer"] h2,
+[data-testid="stMarkdownContainer"] h3 {
+    color: var(--text-strong) !important;
+    font-family: 'Inter', sans-serif !important;
+    letter-spacing: -0.01em;
+}
+
+p, li, span, div, label,
+[data-testid="stMarkdownContainer"],
+[data-testid="stMarkdownContainer"] p,
+[data-testid="stText"] {
+    color: var(--text);
+}
+
+strong, b {
+    color: var(--text-strong) !important;
+}
+
+[data-testid="stCaptionContainer"],
+[data-testid="stCaptionContainer"] * {
+    color: var(--muted) !important;
+}
+
+hr {
+    border-color: var(--border) !important;
+}
+
+.main-title {
+    color: var(--text-strong);
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 0;
+}
+
+/* ---------- Sidebar ---------- */
+
+[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #080B14 0%, #0B1020 100%);
+    border-right: 1px solid var(--border);
+}
+
+[data-testid="stSidebar"] * {
+    color: var(--text) !important;
+}
+
+[data-testid="stSidebar"] h1,
+[data-testid="stSidebar"] h2,
+[data-testid="stSidebar"] h3 {
+    color: var(--text-strong) !important;
+}
+
+[data-testid="stSidebar"] [role="radiogroup"] label {
+    padding: 6px 10px;
+    border-radius: 8px;
+    transition: background 0.15s ease;
+}
+
+[data-testid="stSidebar"] [role="radiogroup"] label:hover {
+    background: rgba(91, 140, 255, 0.12);
+}
+
+[data-testid="stSidebar"] [role="radiogroup"] label p {
+    color: var(--text) !important;
+    font-size: 15px;
+}
 
 [data-testid="stSidebar"] [data-testid="stAlert"] {
-    background: #17243A !important;
-    border: 1px solid #304563 !important;
+    background-color: #111B33 !important;
+    border: 1px solid #2A3A66 !important;
     border-radius: 10px !important;
 }
 
 [data-testid="stSidebar"] [data-testid="stAlert"] * {
-    color: #E8EDF7 !important;
+    color: var(--text-strong) !important;
 }
 
-/* =========================================
-   BUTTONS
-========================================= */
+/* ---------- Widget labels ---------- */
+
+[data-testid="stWidgetLabel"],
+[data-testid="stWidgetLabel"] p,
+[data-testid="stWidgetLabel"] label {
+    color: var(--muted) !important;
+    font-family: 'JetBrains Mono', monospace !important;
+    font-size: 12.5px !important;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-weight: 500;
+}
+
+/* ---------- Inputs, selects, number inputs ---------- */
+
+div[data-baseweb="input"],
+div[data-baseweb="base-input"],
+div[data-baseweb="select"] > div,
+[data-testid="stNumberInputContainer"] {
+    background-color: var(--panel) !important;
+    border: 1px solid var(--border-strong) !important;
+    border-radius: 10px !important;
+}
+
+div[data-baseweb="input"]:focus-within,
+div[data-baseweb="select"] > div:focus-within,
+[data-testid="stNumberInputContainer"]:focus-within {
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 1px var(--accent) !important;
+}
+
+input, textarea,
+div[data-baseweb="select"] input,
+div[data-baseweb="select"] span,
+div[data-baseweb="select"] div {
+    color: var(--text-strong) !important;
+    -webkit-text-fill-color: var(--text-strong) !important;
+    background-color: transparent !important;
+    font-weight: 500;
+}
+
+div[data-baseweb="select"] svg,
+[data-testid="stNumberInput"] button svg {
+    fill: var(--text) !important;
+    color: var(--text) !important;
+}
+
+[data-testid="stNumberInput"] button {
+    background-color: transparent !important;
+    color: var(--text-strong) !important;
+    border: none !important;
+}
+
+[data-testid="stNumberInput"] button:hover {
+    background-color: rgba(91, 140, 255, 0.18) !important;
+}
+
+/* Dropdown menu (rendered in a popover) */
+
+div[data-baseweb="popover"],
+div[data-baseweb="popover"] > div,
+div[data-baseweb="menu"],
+ul[role="listbox"] {
+    background-color: var(--panel-2) !important;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px !important;
+}
+
+ul[role="listbox"] li,
+div[data-baseweb="menu"] li {
+    background-color: var(--panel-2) !important;
+    color: var(--text-strong) !important;
+}
+
+ul[role="listbox"] li *,
+div[data-baseweb="menu"] li * {
+    color: var(--text-strong) !important;
+}
+
+ul[role="listbox"] li:hover,
+ul[role="listbox"] li[aria-selected="true"],
+div[data-baseweb="menu"] li:hover {
+    background-color: #1C2B52 !important;
+}
+
+/* ---------- Slider ---------- */
+
+[data-testid="stSlider"] [data-testid="stTickBarMin"],
+[data-testid="stSlider"] [data-testid="stTickBarMax"],
+[data-testid="stSlider"] [data-testid="stSliderThumbValue"],
+[data-testid="stSlider"] div {
+    color: var(--text-strong) !important;
+}
+
+[data-testid="stSlider"] [role="slider"] {
+    background-color: var(--accent) !important;
+    box-shadow: 0 0 0 4px rgba(91, 140, 255, 0.25);
+}
+
+/* ---------- Buttons ---------- */
 
 .stButton > button,
-.stDownloadButton > button {
-    background: #4F83F1 !important;
+.stDownloadButton > button,
+[data-testid="stFileUploaderDropzone"] button {
+    background: linear-gradient(180deg, #6A97FF 0%, #4F80F5 100%);
     color: #FFFFFF !important;
-    border: 1px solid #4F83F1 !important;
-    border-radius: 9px !important;
-    padding: 9px 20px !important;
-    font-weight: 600 !important;
-    transition: all 0.2s ease;
+    border: none;
+    border-radius: 10px;
+    padding: 9px 24px;
+    font-weight: 600;
+    font-family: 'Inter', sans-serif;
+    box-shadow: 0 4px 14px rgba(79, 128, 245, 0.28);
+    transition: all 0.15s ease;
 }
 
-.stButton > button *,
-.stDownloadButton > button * {
+.stButton > button p,
+.stDownloadButton > button p,
+[data-testid="stFileUploaderDropzone"] button span {
     color: #FFFFFF !important;
+    font-weight: 600;
 }
 
 .stButton > button:hover,
-.stDownloadButton > button:hover {
-    background: #3569D4 !important;
-    border-color: #3569D4 !important;
+.stDownloadButton > button:hover,
+[data-testid="stFileUploaderDropzone"] button:hover {
+    background: linear-gradient(180deg, #7FA6FF 0%, #5B8CFF 100%);
     color: #FFFFFF !important;
     transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(91, 140, 255, 0.4);
 }
 
 .stButton > button:focus,
 .stDownloadButton > button:focus {
-    color: #FFFFFF !important;
-    border-color: #7AA5FF !important;
-}
-
-/* =========================================
-   TEXT INPUTS
-========================================= */
-
-.stTextInput input,
-.stNumberInput input,
-.stTextArea textarea {
-    background: #111722 !important;
-    color: #F1F5FF !important;
-    border: 1px solid #39465B !important;
-    border-radius: 8px !important;
-}
-
-/* Input placeholder */
-
-.stTextInput input::placeholder,
-.stTextArea textarea::placeholder {
-    color: #8996AA !important;
-}
-
-/* Number input buttons */
-
-.stNumberInput button {
-    background: #202A3B !important;
+    outline: 2px solid #A9C3FF;
+    outline-offset: 2px;
     color: #FFFFFF !important;
 }
 
-/* =========================================
-   SELECT BOXES AND DROPDOWNS
-========================================= */
+/* ---------- File uploader ---------- */
 
-[data-baseweb="select"] > div {
-    background: #111722 !important;
-    border-color: #39465B !important;
+[data-testid="stFileUploaderDropzone"] {
+    background-color: var(--panel) !important;
+    border: 1px dashed var(--border-strong) !important;
+    border-radius: 12px !important;
+}
+
+[data-testid="stFileUploaderDropzone"] *,
+[data-testid="stFileUploader"] small,
+[data-testid="stFileUploader"] span {
+    color: var(--text) !important;
+}
+
+[data-testid="stFileUploaderDropzone"] button,
+[data-testid="stFileUploaderDropzone"] button * {
     color: #FFFFFF !important;
 }
 
-[data-baseweb="select"] input {
-    color: #FFFFFF !important;
+/* ---------- Tabs ---------- */
+
+[data-baseweb="tab-list"] {
+    background: rgba(18, 24, 38, 0.85);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 6px 10px;
+    gap: 6px;
 }
 
-[data-baseweb="select"] span {
-    color: #FFFFFF !important;
-}
-
-/* Dropdown menu */
-
-[data-baseweb="popover"],
-[data-baseweb="menu"],
-[data-baseweb="list"] {
-    background: #151E2D !important;
-}
-
-[data-baseweb="menu"] li {
-    background: #151E2D !important;
-    color: #FFFFFF !important;
-}
-
-[data-baseweb="menu"] li:hover {
-    background: #263B5B !important;
-}
-
-/* =========================================
-   SLIDERS
-========================================= */
-
-.stSlider label {
-    color: #E8EDF7 !important;
-}
-
-.stSlider [data-baseweb="slider"] {
-    color: #4F83F1 !important;
-}
-
-/* =========================================
-   CHECKBOXES AND RADIO BUTTONS
-========================================= */
-
-.stCheckbox label,
-.stRadio label {
-    color: #E8EDF7 !important;
-}
-
-.stCheckbox p,
-.stRadio p {
-    color: #E8EDF7 !important;
-}
-
-/* =========================================
-   TABS
-========================================= */
-
-.stTabs [data-baseweb="tab-list"] {
-    background: #111722 !important;
-    border: 1px solid #29364A !important;
-    border-radius: 10px !important;
-    gap: 5px;
-}
-
-.stTabs [data-baseweb="tab"] {
+button[data-baseweb="tab"] {
     background: transparent !important;
-    color: #B8C5D9 !important;
-    border-radius: 7px !important;
+    border-radius: 8px;
+    padding: 10px 18px;
 }
 
-.stTabs [data-baseweb="tab"] p {
-    color: #B8C5D9 !important;
+button[data-baseweb="tab"] p {
+    color: var(--muted) !important;
+    font-family: 'JetBrains Mono', monospace !important;
+    font-size: 13px !important;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
 }
 
-.stTabs [aria-selected="true"] {
-    background: #263B63 !important;
-    color: #FFFFFF !important;
-    border-bottom: 2px solid #5B91FF !important;
+button[data-baseweb="tab"]:hover p {
+    color: var(--text-strong) !important;
 }
 
-.stTabs [aria-selected="true"] p {
-    color: #FFFFFF !important;
+button[data-baseweb="tab"][aria-selected="true"] {
+    background: rgba(91, 140, 255, 0.16) !important;
 }
 
-/* =========================================
-   METRIC CARDS
-========================================= */
+button[data-baseweb="tab"][aria-selected="true"] p {
+    color: var(--text-strong) !important;
+    font-weight: 600;
+}
+
+[data-baseweb="tab-highlight"] {
+    background-color: var(--accent) !important;
+    height: 2px !important;
+}
+
+[data-baseweb="tab-border"] {
+    background-color: transparent !important;
+}
+
+/* ---------- Metrics ---------- */
 
 [data-testid="stMetric"] {
-    background: #111722 !important;
-    border: 1px solid #29364A !important;
+    background: linear-gradient(180deg, var(--panel-2) 0%, var(--panel) 100%);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+}
+
+[data-testid="stMetricLabel"],
+[data-testid="stMetricLabel"] * {
+    color: var(--muted) !important;
+    font-family: 'JetBrains Mono', monospace !important;
+    font-size: 12px !important;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+[data-testid="stMetricValue"],
+[data-testid="stMetricValue"] * {
+    color: var(--text-strong) !important;
+    font-weight: 700;
+}
+
+/* ---------- Alerts ---------- */
+
+[data-testid="stAlert"] {
+    background-color: #111827 !important;
+    border: 1px solid var(--border-strong) !important;
     border-radius: 12px !important;
-    padding: 18px !important;
 }
 
-[data-testid="stMetricLabel"] {
-    color: #AEBBD0 !important;
+[data-testid="stAlert"] *,
+[data-testid="stAlert"] p {
+    color: var(--text-strong) !important;
 }
 
-[data-testid="stMetricLabel"] p {
-    color: #AEBBD0 !important;
-}
-
-[data-testid="stMetricValue"] {
-    color: #F1F5FF !important;
-}
-
-[data-testid="stMetricDelta"] {
-    color: #75D6A0 !important;
-}
-
-/* =========================================
-   DATAFRAMES AND TABLES
-========================================= */
+/* ---------- Tables / dataframes ---------- */
 
 [data-testid="stDataFrame"],
 [data-testid="stTable"] {
-    background: #111722 !important;
-    border: 1px solid #29364A !important;
-    border-radius: 10px !important;
+    border: 1px solid var(--border);
+    border-radius: 12px;
     overflow: hidden;
 }
 
-/* Table wrapper */
-
-[data-testid="stDataFrame"] iframe {
-    background: #111722 !important;
+[data-testid="stTable"] th {
+    background-color: var(--panel-2) !important;
+    color: var(--text-strong) !important;
 }
 
-/* =========================================
-   FILE UPLOADER
-========================================= */
-
-[data-testid="stFileUploader"] {
-    background: #111722 !important;
-    border: 1px dashed #52688B !important;
-    border-radius: 12px !important;
-    padding: 14px !important;
+[data-testid="stTable"] td {
+    background-color: var(--panel) !important;
+    color: var(--text) !important;
 }
 
-[data-testid="stFileUploader"] section {
-    background: #111722 !important;
+/* ---------- Code / JSON blocks ---------- */
+
+[data-testid="stCode"],
+[data-testid="stCode"] pre,
+pre, code {
+    background-color: var(--panel) !important;
+    color: #CFE0FF !important;
+    border-radius: 10px;
+    font-family: 'JetBrains Mono', monospace !important;
 }
 
-[data-testid="stFileUploader"] label,
-[data-testid="stFileUploader"] span,
-[data-testid="stFileUploader"] small,
-[data-testid="stFileUploader"] p {
-    color: #E8EDF7 !important;
+[data-testid="stCode"] {
+    border: 1px solid var(--border);
 }
 
-[data-testid="stFileUploader"] button {
-    background: #263B63 !important;
-    color: #FFFFFF !important;
-    border: 1px solid #52688B !important;
+/* ---------- Progress & spinner ---------- */
+
+[data-testid="stProgress"] > div > div > div {
+    background-color: var(--accent) !important;
 }
 
-/* =========================================
-   ALERTS
-========================================= */
-
-[data-testid="stAlert"] {
-    background: #17243A !important;
-    border: 1px solid #304563 !important;
-    border-radius: 10px !important;
+[data-testid="stSpinner"] *,
+[data-testid="stSpinner"] p {
+    color: var(--text) !important;
 }
 
-[data-testid="stAlert"] p,
-[data-testid="stAlert"] span,
-[data-testid="stAlert"] div {
-    color: #E8EDF7 !important;
-}
-
-/* =========================================
-   EXPANDERS
-========================================= */
-
-[data-testid="stExpander"] {
-    background: #111722 !important;
-    border: 1px solid #29364A !important;
-    border-radius: 10px !important;
-}
-
-[data-testid="stExpander"] summary {
-    color: #E8EDF7 !important;
-}
-
-/* =========================================
-   PROGRESS BAR
-========================================= */
-
-.stProgress > div > div > div {
-    background: #4F83F1 !important;
-}
-
-/* =========================================
-   DIVIDERS
-========================================= */
-
-hr {
-    border-color: #29364A !important;
-}
-
-/* =========================================
-   JSON AND CODE BLOCKS
-========================================= */
-
-.stJson,
-.stCode {
-    background: #111722 !important;
-    color: #E8EDF7 !important;
-}
-
-/* =========================================
-   DOWNLOAD AREA
-========================================= */
-
-[data-testid="stDownloadButton"] button {
-    background: #263B63 !important;
-    color: #FFFFFF !important;
-    border: 1px solid #4F83F1 !important;
-}
-
-/* =========================================
-   PLOTLY CHART CONTAINER
-========================================= */
+/* ---------- Plotly containers ---------- */
 
 [data-testid="stPlotlyChart"] {
-    background: #111722 !important;
-    border: 1px solid #29364A;
-    border-radius: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
     padding: 8px;
 }
 
-/* =========================================
-   SCROLLBAR
-========================================= */
+/* ---------- Scrollbars ---------- */
 
 ::-webkit-scrollbar {
-    width: 8px;
+    width: 10px;
+    height: 10px;
 }
 
 ::-webkit-scrollbar-track {
-    background: #080B12;
+    background: var(--bg);
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #39465B;
-    border-radius: 10px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-    background: #52688B;
+    background: #2A3350;
+    border-radius: 8px;
 }
 
 </style>
@@ -525,7 +581,7 @@ hr {
 
 
 # =====================================================
-# 3. SESSION STATE
+# 4. SESSION STATE
 # =====================================================
 
 defaults = {
@@ -555,7 +611,7 @@ for key, value in defaults.items():
 
 
 # =====================================================
-# 4. HELPER FUNCTIONS
+# 5. HELPER FUNCTIONS
 # =====================================================
 
 def reset_model_results():
@@ -738,7 +794,7 @@ def get_identifier_columns(df, target):
 
 
 # =====================================================
-# 5. SIDEBAR NAVIGATION
+# 6. SIDEBAR NAVIGATION
 # =====================================================
 
 st.sidebar.title("🤖 ML AutoPilot")
@@ -784,7 +840,7 @@ else:
 
 
 # =====================================================
-# 6. MAIN HEADER
+# 7. MAIN HEADER
 # =====================================================
 
 st.markdown(
@@ -807,7 +863,7 @@ st.header(selected_step)
 
 
 # =====================================================
-# 7. UPLOAD DATASET AND DEMO DATASET
+# 8. UPLOAD DATASET AND DEMO DATASET
 # =====================================================
 
 if selected_step == "Upload Dataset":
@@ -970,7 +1026,7 @@ if selected_step == "Upload Dataset":
 
 
 # =====================================================
-# 8. EXPLORATORY DATA ANALYSIS
+# 9. EXPLORATORY DATA ANALYSIS
 # =====================================================
 
 elif selected_step == "EDA":
@@ -1013,13 +1069,10 @@ elif selected_step == "EDA":
                     x=column,
                     marginal="box",
                     title=f"Distribution of {column}",
-                    template="plotly_white"
+                    template=PLOT_TEMPLATE
                 )
 
-                st.plotly_chart(
-                    fig,
-                    use_container_width=True
-                )
+                show_chart(fig)
 
             else:
 
@@ -1043,13 +1096,10 @@ elif selected_step == "EDA":
                     df,
                     y=column,
                     title=f"Box Plot of {column}",
-                    template="plotly_white"
+                    template=PLOT_TEMPLATE
                 )
 
-                st.plotly_chart(
-                    fig,
-                    use_container_width=True
-                )
+                show_chart(fig)
 
             else:
 
@@ -1083,13 +1133,10 @@ elif selected_step == "EDA":
                     x=x,
                     y=y,
                     title=f"{x} vs {y}",
-                    template="plotly_white"
+                    template=PLOT_TEMPLATE
                 )
 
-                st.plotly_chart(
-                    fig,
-                    use_container_width=True
-                )
+                show_chart(fig)
 
             else:
 
@@ -1111,13 +1158,11 @@ elif selected_step == "EDA":
                     color_continuous_scale="RdBu_r",
                     zmin=-1,
                     zmax=1,
-                    title="Feature Correlation"
+                    title="Feature Correlation",
+                    template=PLOT_TEMPLATE
                 )
 
-                st.plotly_chart(
-                    fig,
-                    use_container_width=True
-                )
+                show_chart(fig)
 
             else:
 
@@ -1127,7 +1172,7 @@ elif selected_step == "EDA":
 
 
 # =====================================================
-# 9. DATA CLEANING
+# 10. DATA CLEANING
 # =====================================================
 
 elif selected_step == "Data Cleaning":
@@ -1310,7 +1355,7 @@ elif selected_step == "Data Cleaning":
 
 
 # =====================================================
-# 10. PREPROCESSING
+# 11. PREPROCESSING
 # =====================================================
 
 elif selected_step == "Preprocessing":
@@ -1339,14 +1384,14 @@ elif selected_step == "Preprocessing":
             exclude=np.number
         ).columns.tolist()
 
-        st.write(
-            "Numerical Columns:",
-            numeric_cols
+        st.markdown(
+            "**Numerical Columns:** "
+            + (", ".join(map(str, numeric_cols)) if numeric_cols else "None")
         )
 
-        st.write(
-            "Categorical Columns:",
-            categorical_cols
+        st.markdown(
+            "**Categorical Columns:** "
+            + (", ".join(map(str, categorical_cols)) if categorical_cols else "None")
         )
 
         scaling_options = [
@@ -1395,7 +1440,7 @@ elif selected_step == "Preprocessing":
 
 
 # =====================================================
-# 11. TRAIN-TEST SPLIT
+# 12. TRAIN-TEST SPLIT
 # =====================================================
 
 elif selected_step == "Train-Test Split":
@@ -1542,9 +1587,9 @@ elif selected_step == "Train-Test Split":
                             X_test.shape[0]
                         )
 
-                        st.write(
-                            "Features used for training:",
-                            X.columns.tolist()
+                        st.markdown(
+                            "**Features used for training:** "
+                            + ", ".join(map(str, X.columns.tolist()))
                         )
 
                     except Exception as e:
@@ -1555,7 +1600,7 @@ elif selected_step == "Train-Test Split":
 
 
 # =====================================================
-# 12. MODEL SELECTION AND TRAINING
+# 13. MODEL SELECTION AND TRAINING
 # =====================================================
 
 elif selected_step == "Model Selection":
@@ -1700,7 +1745,7 @@ elif selected_step == "Model Selection":
                 y="Average CV Score",
                 text="Average CV Score",
                 title="Model Performance Comparison",
-                template="plotly_white"
+                template=PLOT_TEMPLATE
             )
 
             if task == "Classification":
@@ -1712,7 +1757,9 @@ elif selected_step == "Model Selection":
             fig.update_traces(
                 texttemplate="%{text:.4f}",
                 textposition="outside",
-                cliponaxis=False
+                textfont=dict(color=TEXT_COLOR),
+                cliponaxis=False,
+                marker_color=ACCENT
             )
 
             fig.update_layout(
@@ -1721,10 +1768,7 @@ elif selected_step == "Model Selection":
                 showlegend=False
             )
 
-            st.plotly_chart(
-                fig,
-                use_container_width=True
-            )
+            show_chart(fig)
 
         st.divider()
 
@@ -1805,7 +1849,7 @@ elif selected_step == "Model Selection":
 
 
 # =====================================================
-# 13. HYPERPARAMETER OPTIMIZATION
+# 14. HYPERPARAMETER OPTIMIZATION
 # =====================================================
 
 elif selected_step == "Optimization":
@@ -1971,8 +2015,13 @@ elif selected_step == "Optimization":
 
                     st.subheader("Best Parameters")
 
-                    st.json(
-                        grid.best_params_
+                    st.code(
+                        json.dumps(
+                            grid.best_params_,
+                            indent=2,
+                            default=str
+                        ),
+                        language="json"
                     )
 
                     st.metric(
@@ -1988,7 +2037,7 @@ elif selected_step == "Optimization":
 
 
 # =====================================================
-# 14. RESULTS AND EVALUATION
+# 15. RESULTS AND EVALUATION
 # =====================================================
 
 elif selected_step == "Results":
@@ -2076,14 +2125,12 @@ elif selected_step == "Results":
             fig = px.imshow(
                 cm,
                 text_auto=True,
-                color_continuous_scale="Blues",
-                title="Confusion Matrix"
+                color_continuous_scale=HEATMAP_SEQUENTIAL,
+                title="Confusion Matrix",
+                template=PLOT_TEMPLATE
             )
 
-            st.plotly_chart(
-                fig,
-                use_container_width=True
-            )
+            show_chart(fig)
 
             st.subheader("Classification Report")
 
@@ -2154,13 +2201,10 @@ elif selected_step == "Results":
                 x="Actual",
                 y="Predicted",
                 title="Actual vs Predicted Values",
-                template="plotly_white"
+                template=PLOT_TEMPLATE
             )
 
-            st.plotly_chart(
-                fig,
-                use_container_width=True
-            )
+            show_chart(fig)
 
         # Prediction results
 
@@ -2205,13 +2249,18 @@ elif selected_step == "Results":
 
             st.subheader("Optimized Parameters")
 
-            st.json(
-                st.session_state.best_params
+            st.code(
+                json.dumps(
+                    st.session_state.best_params,
+                    indent=2,
+                    default=str
+                ),
+                language="json"
             )
 
 
 # =====================================================
-# 15. BUSINESS INSIGHTS AND RECOMMENDATIONS
+# 16. BUSINESS INSIGHTS AND RECOMMENDATIONS
 # =====================================================
 
 elif selected_step == "Business Insights":
@@ -2418,13 +2467,17 @@ elif selected_step == "Business Insights":
                 y="Count",
                 text="Count",
                 title=f"Distribution of {target_column}",
-                template="plotly_white"
+                template=PLOT_TEMPLATE
             )
 
-            st.plotly_chart(
-                fig,
-                use_container_width=True
+            fig.update_traces(
+                marker_color=ACCENT,
+                textfont=dict(color=TEXT_COLOR),
+                textposition="outside",
+                cliponaxis=False
             )
+
+            show_chart(fig)
 
             if len(target_counts) > 0:
 
@@ -2461,8 +2514,9 @@ elif selected_step == "Business Insights":
 
         else:
 
-            st.write(
-                df[target_column].describe()
+            st.dataframe(
+                df[target_column].describe().to_frame(),
+                use_container_width=True
             )
 
             st.write(
@@ -2536,13 +2590,11 @@ elif selected_step == "Business Insights":
                 color_continuous_scale="RdBu_r",
                 zmin=-1,
                 zmax=1,
-                title="Feature Correlation Heatmap"
+                title="Feature Correlation Heatmap",
+                template=PLOT_TEMPLATE
             )
 
-            st.plotly_chart(
-                fig,
-                use_container_width=True
-            )
+            show_chart(fig)
 
         else:
 
@@ -2747,13 +2799,14 @@ elif selected_step == "Business Insights":
                     y="Feature",
                     orientation="h",
                     title="Feature Importance",
-                    template="plotly_white"
+                    template=PLOT_TEMPLATE
                 )
 
-                st.plotly_chart(
-                    fig,
-                    use_container_width=True
-                )
+                fig.update_traces(marker_color=ACCENT)
+
+                fig.update_yaxes(autorange="reversed")
+
+                show_chart(fig)
 
                 if not importance_df.empty:
 
@@ -2956,7 +3009,7 @@ elif selected_step == "Business Insights":
 
 
 # =====================================================
-# 16. FOOTER
+# 17. FOOTER
 # =====================================================
 
 st.divider()
