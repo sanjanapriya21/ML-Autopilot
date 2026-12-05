@@ -132,6 +132,37 @@ def show_chart(fig):
     )
 
 
+def show_table(data):
+
+    # Renders a dark, always-readable HTML table (does not depend
+    # on Streamlit's canvas-based dataframe theme)
+
+    if isinstance(data, pd.Series):
+        data = data.to_frame()
+
+    table = data.copy()
+
+    show_index = not isinstance(table.index, pd.RangeIndex)
+
+    try:
+        table = table.round(4)
+    except Exception:
+        pass
+
+    html = table.to_html(
+        classes="ap-table",
+        border=0,
+        index=show_index,
+        justify="left",
+        na_rep="NaN"
+    ).replace("\n", "")
+
+    st.markdown(
+        f'<div class="ap-table-wrap">{html}</div>',
+        unsafe_allow_html=True
+    )
+
+
 # =====================================================
 # 3. CUSTOM CSS (DARK PROFESSIONAL THEME)
 # =====================================================
@@ -576,6 +607,94 @@ pre, code {
     border-radius: 8px;
 }
 
+/* ---------- Native controls dark ---------- */
+
+:root {
+    color-scheme: dark;
+}
+
+/* ---------- Custom HTML tables (always visible) ---------- */
+
+.ap-table-wrap {
+    max-height: 460px;
+    overflow: auto;
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    background: var(--panel);
+    margin-bottom: 1rem;
+}
+
+.ap-table-wrap table.ap-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    background: var(--panel);
+    color: #FFFFFF;
+}
+
+.ap-table-wrap table.ap-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: #16203A !important;
+    color: #FFFFFF !important;
+    text-align: left !important;
+    padding: 10px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--border-strong);
+}
+
+.ap-table-wrap table.ap-table tbody th {
+    background: #101827 !important;
+    color: #CFE0FF !important;
+    text-align: left !important;
+    padding: 9px 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    border-bottom: 1px solid #1B2232;
+}
+
+.ap-table-wrap table.ap-table tbody td {
+    background: transparent !important;
+    color: #E6EAF2 !important;
+    padding: 9px 14px;
+    white-space: nowrap;
+    border-bottom: 1px solid #1B2232;
+}
+
+.ap-table-wrap table.ap-table tbody tr:hover td,
+.ap-table-wrap table.ap-table tbody tr:hover th {
+    background: rgba(91, 140, 255, 0.12) !important;
+}
+
+/* ---------- Uploaded file chip, tooltips ---------- */
+
+[data-testid="stFileUploaderFile"],
+[data-testid="stFileUploaderFile"] > div {
+    background-color: var(--panel-2) !important;
+    border-radius: 10px;
+}
+
+[data-testid="stFileUploaderFile"] *,
+[data-testid="stFileUploaderFileName"] {
+    color: var(--text-strong) !important;
+}
+
+[data-testid="stTooltipContent"],
+div[data-baseweb="tooltip"] div {
+    background-color: var(--panel-2) !important;
+    color: var(--text-strong) !important;
+}
+
+[data-testid="stExpander"] details,
+[data-testid="stExpander"] summary {
+    background-color: var(--panel) !important;
+    color: var(--text-strong) !important;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
@@ -984,9 +1103,8 @@ if selected_step == "Upload Dataset":
 
         st.subheader("Dataset Preview")
 
-        st.dataframe(
-            df.head(10),
-            use_container_width=True
+        show_table(
+df.head(10)
         )
 
         st.subheader("Dataset Information")
@@ -997,16 +1115,14 @@ if selected_step == "Upload Dataset":
             "Non-Null Count": df.notnull().sum().values
         })
 
-        st.dataframe(
-            info_df,
-            use_container_width=True
+        show_table(
+info_df
         )
 
         st.subheader("Statistical Summary")
 
-        st.dataframe(
-            df.describe(include="all").transpose(),
-            use_container_width=True
+        show_table(
+df.describe(include="all").transpose()
         )
 
         st.subheader("Missing Values Analysis")
@@ -1019,9 +1135,8 @@ if selected_step == "Upload Dataset":
             ).round(2)
         })
 
-        st.dataframe(
-            missing_df,
-            use_container_width=True
+        show_table(
+missing_df
         )
 
 
@@ -1194,9 +1309,8 @@ elif selected_step == "Data Cleaning":
             "Missing Values": df.isnull().sum().values
         })
 
-        st.dataframe(
-            missing_df,
-            use_container_width=True
+        show_table(
+missing_df
         )
 
         st.metric(
@@ -1329,9 +1443,8 @@ elif selected_step == "Data Cleaning":
 
         st.subheader("Cleaned Dataset Preview")
 
-        st.dataframe(
-            df.head(10),
-            use_container_width=True
+        show_table(
+df.head(10)
         )
 
         col1, col2 = st.columns(2)
@@ -1721,10 +1834,9 @@ elif selected_step == "Model Selection":
 
             st.subheader("Model Comparison Results")
 
-            st.dataframe(
-                comparison_df,
-                use_container_width=True
-            )
+            show_table(
+comparison_df
+        )
 
             best_model_name = comparison_df.iloc[0]["Model"]
 
@@ -2141,10 +2253,9 @@ elif selected_step == "Results":
                 zero_division=0
             )
 
-            st.dataframe(
-                pd.DataFrame(report).transpose(),
-                use_container_width=True
-            )
+            show_table(
+pd.DataFrame(report).transpose()
+        )
 
         # Regression results
 
@@ -2215,9 +2326,8 @@ elif selected_step == "Results":
 
         st.subheader("Prediction Results")
 
-        st.dataframe(
-            results_df.head(20),
-            use_container_width=True
+        show_table(
+results_df.head(20)
         )
 
         st.download_button(
@@ -2338,12 +2448,11 @@ elif selected_step == "Business Insights":
                 f"{len(columns_with_missing)} columns contain missing values."
             )
 
-            st.dataframe(
-                columns_with_missing.rename(
+            show_table(
+columns_with_missing.rename(
                     "Missing Values"
-                ).to_frame(),
-                use_container_width=True
-            )
+                ).to_frame()
+        )
 
             st.write(
                 "**Recommendation:** Review the missing values "
@@ -2393,10 +2502,9 @@ elif selected_step == "Business Insights":
 
             numerical_summary = numeric_df.describe().transpose()
 
-            st.dataframe(
-                numerical_summary,
-                use_container_width=True
-            )
+            show_table(
+numerical_summary
+        )
 
             variability = numeric_df.std(
                 numeric_only=True
@@ -2514,10 +2622,9 @@ elif selected_step == "Business Insights":
 
         else:
 
-            st.dataframe(
-                df[target_column].describe().to_frame(),
-                use_container_width=True
-            )
+            show_table(
+df[target_column].describe().to_frame()
+        )
 
             st.write(
                 "**Recommendation:** Examine the target's distribution "
@@ -2564,12 +2671,11 @@ elif selected_step == "Business Insights":
                     ascending=False
                 )
 
-                st.dataframe(
-                    correlation_pairs.drop(
+                show_table(
+correlation_pairs.drop(
                         columns=["Absolute Correlation"]
-                    ),
-                    use_container_width=True
-                )
+                    )
+        )
 
                 strongest = correlation_pairs.iloc[0]
 
@@ -2788,10 +2894,9 @@ elif selected_step == "Business Insights":
                     ascending=False
                 )
 
-                st.dataframe(
-                    importance_df,
-                    use_container_width=True
-                )
+                show_table(
+importance_df
+        )
 
                 fig = px.bar(
                     importance_df,
