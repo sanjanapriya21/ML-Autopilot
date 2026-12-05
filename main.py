@@ -333,7 +333,6 @@ div[data-baseweb="select"] span,
 div[data-baseweb="select"] div {
     color: var(--text-strong) !important;
     -webkit-text-fill-color: var(--text-strong) !important;
-    background-color: transparent !important;
     font-weight: 500;
 }
 
@@ -693,6 +692,126 @@ div[data-baseweb="tooltip"] div {
 [data-testid="stExpander"] summary {
     background-color: var(--panel) !important;
     color: var(--text-strong) !important;
+}
+
+/* =====================================================
+   FORCE DARK ON EVERY WIDGET (works even when the app
+   runs on Streamlit's default light theme)
+   ===================================================== */
+
+html body .stApp [data-baseweb="select"],
+html body .stApp [data-baseweb="select"] *,
+html body .stApp [data-baseweb="input"],
+html body .stApp [data-baseweb="input"] *,
+html body .stApp [data-baseweb="base-input"],
+html body .stApp [data-baseweb="base-input"] *,
+html body .stApp [data-baseweb="textarea"],
+html body .stApp [data-baseweb="textarea"] *,
+html body .stApp [data-testid="stNumberInputContainer"],
+html body .stApp [data-testid="stNumberInputContainer"] * {
+    background-color: #0D111A !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+}
+
+html body .stApp [data-baseweb="select"] svg,
+html body .stApp [data-baseweb="select"] svg *,
+html body .stApp [data-testid="stNumberInputContainer"] svg,
+html body .stApp [data-testid="stNumberInputContainer"] svg * {
+    fill: #FFFFFF !important;
+    color: #FFFFFF !important;
+}
+
+html body .stApp [data-baseweb="select"] > div {
+    border: 1px solid #2F3850 !important;
+    border-radius: 10px !important;
+}
+
+/* Dropdown list (opens in a popover layer) */
+
+html body div[data-baseweb="popover"],
+html body div[data-baseweb="popover"] *,
+html body div[data-baseweb="menu"],
+html body div[data-baseweb="menu"] *,
+html body ul[role="listbox"],
+html body ul[role="listbox"] *,
+html body li[role="option"],
+html body li[role="option"] * {
+    background-color: #121826 !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+}
+
+html body li[role="option"]:hover,
+html body li[role="option"]:hover *,
+html body li[role="option"][aria-selected="true"],
+html body li[role="option"][aria-selected="true"] * {
+    background-color: #1C2B52 !important;
+}
+
+/* Info / success / warning / error boxes */
+
+html body .stApp [data-testid^="stAlert"],
+html body .stApp [data-testid^="stAlert"] *,
+html body .stApp div[role="alert"],
+html body .stApp div[role="alert"] * {
+    background-color: #111B33 !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+}
+
+html body .stApp [data-testid^="stAlert"],
+html body .stApp div[role="alert"] {
+    border: 1px solid #2F3850 !important;
+    border-left: 4px solid #5B8CFF !important;
+    border-radius: 12px !important;
+}
+
+html body .stApp [data-testid^="stAlert"] svg,
+html body .stApp [data-testid^="stAlert"] svg * {
+    fill: #8FB0FF !important;
+    background-color: transparent !important;
+}
+
+/* Sliders, uploader, expanders */
+
+html body .stApp [data-testid="stFileUploaderDropzone"],
+html body .stApp [data-testid="stFileUploaderDropzoneInstructions"],
+html body .stApp [data-testid="stFileUploaderDropzoneInstructions"] *,
+html body .stApp [data-testid="stFileUploaderFile"],
+html body .stApp [data-testid="stFileUploaderFile"] * {
+    background-color: #0D111A !important;
+    color: #FFFFFF !important;
+}
+
+html body .stApp [data-testid="stSlider"] [data-testid="stSliderThumbValue"],
+html body .stApp [data-testid="stSlider"] [data-testid="stTickBarMin"],
+html body .stApp [data-testid="stSlider"] [data-testid="stTickBarMax"] {
+    background-color: transparent !important;
+    color: #FFFFFF !important;
+}
+
+/* Buttons stay blue with white text (placed last so they win) */
+
+html body .stApp .stButton > button,
+html body .stApp .stDownloadButton > button,
+html body .stApp [data-testid="stFileUploaderDropzone"] button {
+    background: linear-gradient(180deg, #6A97FF 0%, #4F80F5 100%) !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+}
+
+html body .stApp .stButton > button *,
+html body .stApp .stDownloadButton > button *,
+html body .stApp [data-testid="stFileUploaderDropzone"] button * {
+    background: transparent !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+}
+
+html body .stApp .stButton > button:hover,
+html body .stApp .stDownloadButton > button:hover {
+    background: linear-gradient(180deg, #7FA6FF 0%, #5B8CFF 100%) !important;
 }
 
 </style>
